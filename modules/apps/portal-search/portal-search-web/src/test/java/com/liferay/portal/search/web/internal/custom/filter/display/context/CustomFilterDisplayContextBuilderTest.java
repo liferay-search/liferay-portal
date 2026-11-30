@@ -11,6 +11,7 @@ import com.liferay.portal.kernel.service.GroupLocalServiceUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.theme.PortletDisplay;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.search.web.internal.custom.filter.configuration.CustomFilterPortletInstanceConfiguration;
 import com.liferay.portal.search.web.internal.custom.filter.display.context.builder.CustomFilterDisplayContextBuilder;
@@ -56,6 +57,44 @@ public class CustomFilterDisplayContextBuilderTest {
 			() -> GroupLocalServiceUtil.fetchGroupByExternalReferenceCode(
 				group.getExternalReferenceCode(), 0L),
 			Mockito.times(1));
+	}
+
+	@Test
+	public void testGetSearchURL() throws Exception {
+		_setUpPortletDisplayStyleGroupExternalReferenceCode(null);
+
+		try (MockedStatic<HtmlUtil> htmlUtilMockedStatic = Mockito.mockStatic(
+				HtmlUtil.class)) {
+
+			String searchURL = RandomTestUtil.randomString();
+
+			htmlUtilMockedStatic.when(
+				() -> HtmlUtil.escapeAttribute(Mockito.anyString())
+			).thenReturn(
+				searchURL
+			);
+
+			String path = "/" + RandomTestUtil.randomString();
+			ThemeDisplay themeDisplay = _getThemeDisplay(null);
+
+			Mockito.doReturn(
+				path
+			).when(
+				themeDisplay
+			).getURLCurrent();
+
+			CustomFilterDisplayContextBuilder
+				customFilterDisplayContextBuilder =
+					new CustomFilterDisplayContextBuilder();
+
+			customFilterDisplayContextBuilder.themeDisplay(themeDisplay);
+
+			CustomFilterDisplayContext customFilterDisplayContext =
+				customFilterDisplayContextBuilder.build();
+
+			Assert.assertEquals(
+				searchURL, customFilterDisplayContext.getSearchURL());
+		}
 	}
 
 	private void _assertDisplayContext(Group group) throws Exception {
