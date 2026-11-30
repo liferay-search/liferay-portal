@@ -17,7 +17,9 @@ import com.liferay.portal.kernel.search.SearchContext;
 import com.liferay.portal.kernel.search.facet.collector.TermCollector;
 import com.liferay.portal.kernel.search.facet.config.FacetConfiguration;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.kernel.util.TimeZoneUtil;
@@ -194,6 +196,24 @@ public class CustomFacetDisplayContextBuilderTest
 
 		Assert.assertEquals(
 			customDisplayCaption,
+			customFacetDisplayContext.getDisplayCaption());
+	}
+
+	@Test
+	@TestInfo("LPD-118247")
+	public void testCustomDisplayCaptionWithHTML() throws Exception {
+		CustomFacetDisplayContextBuilder customFacetDisplayContextBuilder =
+			_createCustomFacetDisplayContextBuilder(_AGGREGATION_TYPE_TERMS);
+
+		String customDisplayCaption = "<b>" + RandomTestUtil.randomString();
+
+		CustomFacetDisplayContext customFacetDisplayContext =
+			customFacetDisplayContextBuilder.customDisplayCaption(
+				customDisplayCaption
+			).build();
+
+		Assert.assertEquals(
+			HtmlUtil.escape(customDisplayCaption),
 			customFacetDisplayContext.getDisplayCaption());
 	}
 
