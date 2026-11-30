@@ -20,6 +20,7 @@ import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.CalendarFactoryUtil;
 import com.liferay.portal.kernel.util.DateFormatFactoryUtil;
 import com.liferay.portal.kernel.util.GetterUtil;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
@@ -213,13 +214,13 @@ public class CustomFacetDisplayContextBuilder {
 		String customDisplayCaption = StringUtil.trim(_customDisplayCaption);
 
 		if (Validator.isNotNull(customDisplayCaption)) {
-			return customDisplayCaption;
+			return HtmlUtil.escape(customDisplayCaption);
 		}
 
 		String aggregationField = StringUtil.trim(_aggregationField);
 
 		if (Validator.isNotNull(aggregationField)) {
-			return aggregationField;
+			return HtmlUtil.escape(aggregationField);
 		}
 
 		return "custom";
