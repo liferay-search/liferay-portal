@@ -12,14 +12,12 @@ taglib uri="http://liferay.com/tld/ui" prefix="liferay-ui" %>
 
 <%@ page import="com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil" %><%@
 page import="com.liferay.portal.kernel.language.LanguageUtil" %><%@
-page import="com.liferay.portal.search.web.internal.search.results.configuration.SearchResultsPortletInstanceConfiguration" %><%@
-page import="com.liferay.portal.search.web.internal.search.results.portlet.shared.search.SearchResultsPortletSharedSearchContributor" %>
+page import="com.liferay.portal.search.web.internal.search.results.configuration.SearchResultsPortletInstanceConfiguration" %>
 
 <%
 SearchResultsPortletInstanceConfiguration searchResultsPortletInstanceConfiguration = (SearchResultsPortletInstanceConfiguration)request.getAttribute(SearchResultsPortletInstanceConfiguration.class.getName());
 
 boolean limitResultCountAccuracyAvailable = FeatureFlagManagerUtil.isEnabled("LPD-98858");
-boolean maximumSearchDepthEnabled = FeatureFlagManagerUtil.isEnabled("LPD-64988");
 %>
 
 <aui:input name="displayStyle" type="textarea" value="<%= searchResultsPortletInstanceConfiguration.displayStyle() %>" />
@@ -38,14 +36,7 @@ boolean maximumSearchDepthEnabled = FeatureFlagManagerUtil.isEnabled("LPD-64988"
 
 <div class="form-feedback-group mb-4">
 	<span class="form-help-text">
-		<c:choose>
-			<c:when test="<%= maximumSearchDepthEnabled %>">
-				<liferay-ui:message key="limit-result-count-accuracy-maximum-search-depth-help" />
-			</c:when>
-			<c:otherwise>
-				<liferay-ui:message arguments="<%= SearchResultsPortletSharedSearchContributor.RESULT_COUNT_ACCURACY_LIMIT %>" key="limit-result-count-accuracy-help" translateArguments="<%= false %>" />
-			</c:otherwise>
-		</c:choose>
+		<liferay-ui:message key="limit-result-count-accuracy-help" />
 
 		<c:if test="<%= !limitResultCountAccuracyAvailable %>">
 			<liferay-ui:message arguments='<%= LanguageUtil.get(request, "feature.flag.LPD-98858.title") %>' key="instance-settings-enable-feature-flag-help" translateArguments="<%= false %>" />
@@ -53,7 +44,7 @@ boolean maximumSearchDepthEnabled = FeatureFlagManagerUtil.isEnabled("LPD-64988"
 	</span>
 </div>
 
-<aui:input disabled="<%= !maximumSearchDepthEnabled %>" label="maximum-search-depth" name="maximumSearchDepth" type="number" value="<%= searchResultsPortletInstanceConfiguration.maximumSearchDepth() %>" wrapperCssClass="mb-0">
+<aui:input label="maximum-search-depth" name="maximumSearchDepth" type="number" value="<%= searchResultsPortletInstanceConfiguration.maximumSearchDepth() %>" wrapperCssClass="mb-0">
 	<aui:validator name="digits" />
 	<aui:validator name="min">1</aui:validator>
 </aui:input>
@@ -61,9 +52,5 @@ boolean maximumSearchDepthEnabled = FeatureFlagManagerUtil.isEnabled("LPD-64988"
 <div class="form-feedback-group mb-4">
 	<span class="form-help-text">
 		<liferay-ui:message key="maximum-search-depth-help" />
-
-		<c:if test="<%= !maximumSearchDepthEnabled %>">
-			<liferay-ui:message arguments='<%= LanguageUtil.get(request, "feature.flag.LPD-64988.title") %>' key="instance-settings-enable-feature-flag-help" translateArguments="<%= false %>" />
-		</c:if>
 	</span>
 </div>

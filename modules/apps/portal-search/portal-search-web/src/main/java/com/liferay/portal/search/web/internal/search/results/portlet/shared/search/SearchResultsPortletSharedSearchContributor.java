@@ -41,8 +41,6 @@ import org.osgi.service.component.annotations.Reference;
 public class SearchResultsPortletSharedSearchContributor
 	implements PortletSharedSearchContributor {
 
-	public static final int RESULT_COUNT_ACCURACY_LIMIT = 10000;
-
 	@Override
 	public void contribute(
 		PortletSharedSearchSettings portletSharedSearchSettings) {
