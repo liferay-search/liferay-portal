@@ -9,6 +9,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProviderUtil;
 import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
+import com.liferay.portal.kernel.util.HtmlUtil;
 import com.liferay.portal.kernel.util.HttpComponentsUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.search.web.internal.custom.filter.configuration.CustomFilterPortletInstanceConfiguration;
@@ -176,7 +177,8 @@ public class CustomFilterDisplayContextBuilder {
 	}
 
 	private String _getURLCurrentPath() {
-		return HttpComponentsUtil.getPath(_themeDisplay.getURLCurrent());
+		return HtmlUtil.escapeAttribute(
+			HttpComponentsUtil.getPath(_themeDisplay.getURLCurrent()));
 	}
 
 	private String _customHeading;
