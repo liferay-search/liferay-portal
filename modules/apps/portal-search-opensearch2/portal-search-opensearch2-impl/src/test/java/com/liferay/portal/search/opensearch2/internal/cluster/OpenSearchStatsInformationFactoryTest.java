@@ -5,9 +5,11 @@
 
 package com.liferay.portal.search.opensearch2.internal.cluster;
 
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
+import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.search.cluster.StatsInformationFactory;
 import com.liferay.portal.search.engine.adapter.SearchEngineAdapter;
+import com.liferay.portal.search.engine.adapter.cluster.ClusterHealthStatus;
 import com.liferay.portal.search.engine.adapter.cluster.StatsClusterRequest;
 import com.liferay.portal.search.engine.adapter.cluster.StatsClusterResponse;
 import com.liferay.portal.search.engine.adapter.index.StatsIndexRequest;
@@ -17,6 +19,7 @@ import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import java.util.Collections;
 
 import org.junit.Assert;
+import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
 
@@ -31,32 +34,50 @@ public class OpenSearchStatsInformationFactoryTest {
 	public static LiferayUnitTestRule liferayUnitTestRule =
 		LiferayUnitTestRule.INSTANCE;
 
-	@Test
-	public void testGetStatsInformationWithoutNodes() {
-		SearchEngineAdapter searchEngineAdapter = Mockito.mock(
-			SearchEngineAdapter.class);
-
+	@Before
+	public void setUp() {
 		Mockito.when(
-			searchEngineAdapter.execute(Mockito.any(StatsClusterRequest.class))
+			_searchEngineAdapter.execute(Mockito.any(StatsIndexRequest.class))
 		).thenReturn(
-			new StatsClusterResponse(0, null, StringPool.BLANK, 0)
+			new StatsIndexResponse(
+				Collections.emptyMap(), RandomTestUtil.randomLong())
 		);
-
-		Mockito.when(
-			searchEngineAdapter.execute(Mockito.any(StatsIndexRequest.class))
-		).thenReturn(
-			new StatsIndexResponse(Collections.emptyMap(), 0)
-		);
-
-		OpenSearchStatsInformationFactory openSearchStatsInformationFactory =
-			new OpenSearchStatsInformationFactory();
 
 		ReflectionTestUtil.setFieldValue(
-			openSearchStatsInformationFactory, "_searchEngineAdapter",
-			searchEngineAdapter);
-
-		Assert.assertNull(
-			openSearchStatsInformationFactory.getStatsInformation());
+			_statsInformationFactory, "_searchEngineAdapter",
+			_searchEngineAdapter);
 	}
+
+	@Test
+	public void testGetStatsInformationWithoutClusterHealthStatus() {
+		Mockito.when(
+			_searchEngineAdapter.execute(Mockito.any(StatsClusterRequest.class))
+		).thenReturn(
+			new StatsClusterResponse(
+				RandomTestUtil.randomLong(), null, true,
+				RandomTestUtil.randomString(), RandomTestUtil.randomLong())
+		);
+
+		Assert.assertNotNull(_statsInformationFactory.getStatsInformation());
+	}
+
+	@Test
+	public void testGetStatsInformationWithoutNodes() {
+		Mockito.when(
+			_searchEngineAdapter.execute(Mockito.any(StatsClusterRequest.class))
+		).thenReturn(
+			new StatsClusterResponse(
+				RandomTestUtil.randomLong(),
+				RandomTestUtil.randomEnum(ClusterHealthStatus.class), false,
+				RandomTestUtil.randomString(), RandomTestUtil.randomLong())
+		);
+
+		Assert.assertNull(_statsInformationFactory.getStatsInformation());
+	}
+
+	private final SearchEngineAdapter _searchEngineAdapter = Mockito.mock(
+		SearchEngineAdapter.class);
+	private final StatsInformationFactory _statsInformationFactory =
+		new OpenSearchStatsInformationFactory();
 
 }
