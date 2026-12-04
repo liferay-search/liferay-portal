@@ -6,6 +6,10 @@
 import replaceTemplateVariable from '../../../../src/main/resources/META-INF/resources/sxp_blueprint_admin/js/utils/sxp_element/replace_template_variable';
 
 describe('replaceTemplateVariable', () => {
+	afterEach(() => {
+		Liferay.ThemeDisplay.getBCP47LanguageId.mockReturnValue('en-US');
+	});
+
 	it('gets configurationEntry of date', () => {
 		expect(
 			replaceTemplateVariable({
@@ -37,7 +41,124 @@ describe('replaceTemplateVariable', () => {
 				},
 			})
 		).toEqual({
-			start_date: 20210101,
+			start_date: '20210101',
+		});
+	});
+
+	it('gets configurationEntry of date with separators in format', () => {
+		expect(
+			replaceTemplateVariable({
+				sxpElement: {
+					elementDefinition: {
+						configuration: {
+							start_date: '${configuration.start_date}',
+						},
+						uiConfiguration: {
+							fieldSets: [
+								{
+									fields: [
+										{
+											label: 'Create Date: From',
+											name: 'start_date',
+											type: 'date',
+											typeOptions: {
+												format: 'yyyy-MM-dd',
+											},
+										},
+									],
+								},
+							],
+						},
+					},
+				},
+				uiConfigurationValues: {
+					start_date: 1609459200,
+				},
+			})
+		).toEqual({
+			start_date: '2021-01-01',
+		});
+	});
+
+	it('gets configurationEntry of date range without format', () => {
+		expect(
+			replaceTemplateVariable({
+				sxpElement: {
+					elementDefinition: {
+						configuration: {
+							range: {
+								createDate: {
+									gte: '${configuration.start_date}',
+									lte: '${configuration.end_date}',
+								},
+							},
+						},
+						uiConfiguration: {
+							fieldSets: [
+								{
+									fields: [
+										{
+											label: 'Create Date: From',
+											name: 'start_date',
+											type: 'date',
+										},
+										{
+											label: 'Create Date: To',
+											name: 'end_date',
+											type: 'date',
+										},
+									],
+								},
+							],
+						},
+					},
+				},
+				uiConfigurationValues: {
+					end_date: 1609632000,
+					start_date: 1609459200,
+				},
+			})
+		).toEqual({
+			range: {
+				createDate: {
+					gte: '20210101000000',
+					lte: '20210103000000',
+				},
+			},
+		});
+	});
+
+	it('gets configurationEntry of date in Latin digits for an Arabic user', () => {
+		Liferay.ThemeDisplay.getBCP47LanguageId.mockReturnValue('ar-SA');
+
+		expect(
+			replaceTemplateVariable({
+				sxpElement: {
+					elementDefinition: {
+						configuration: {
+							start_date: '${configuration.start_date}',
+						},
+						uiConfiguration: {
+							fieldSets: [
+								{
+									fields: [
+										{
+											label: 'Create Date: From',
+											name: 'start_date',
+											type: 'date',
+										},
+									],
+								},
+							],
+						},
+					},
+				},
+				uiConfigurationValues: {
+					start_date: 1609459200,
+				},
+			})
+		).toEqual({
+			start_date: '20210101000000',
 		});
 	});
 

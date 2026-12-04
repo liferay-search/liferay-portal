@@ -61,17 +61,21 @@ function DateInput({disabled, name, setFieldTouched, setFieldValue, value}) {
 					);
 				}}
 				placeholder="MM/DD/YYYY"
-				readOnly
+				readOnly={!disabled}
 				sizing="sm"
 				value={
 					value
-						? dateUtils.format(new Date(value * 1000), 'MM/dd/yyyy')
+						? dateUtils.format(
+								new Date(value * 1000),
+								'MM/dd/yyyy',
+								'en-US'
+							)
 						: ''
 				}
 				weekdaysShort={dateUtils.getWeekdaysShort()}
 				years={{
-					end: 2024,
-					start: 1997,
+					end: new Date().getFullYear() + 25,
+					start: new Date().getFullYear() - 50,
 				}}
 			/>
 
