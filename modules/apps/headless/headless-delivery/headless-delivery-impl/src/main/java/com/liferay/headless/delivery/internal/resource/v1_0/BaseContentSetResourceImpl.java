@@ -75,7 +75,7 @@ public abstract class BaseContentSetResourceImpl
 	 * curl -X 'GET' 'http://localhost:8080/o/headless-delivery/v1.0/sites/{siteId}/content-sets'  -u 'test@liferay.com:test'
 	 */
 	@io.swagger.v3.oas.annotations.Operation(
-		description = "Retrieves the site's content sets that the user can view, sorted by title. Results can be paginated and searched by title."
+		description = "Retrieves the site's content sets that the user can view and whose item type is supported by the Info framework, sorted by title. Results can be paginated and searched by title."
 	)
 	@io.swagger.v3.oas.annotations.Parameters(
 		value = {
@@ -860,4 +860,4 @@ public abstract class BaseContentSetResourceImpl
 		LogFactoryUtil.getLog(BaseContentSetResourceImpl.class);
 
 }
-// LIFERAY-REST-BUILDER-HASH:1971939852
+// LIFERAY-REST-BUILDER-HASH:-2105088808

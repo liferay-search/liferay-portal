@@ -954,7 +954,7 @@ public class Query {
 	 * curl -H 'Content-Type: text/plain; charset=utf-8' -X 'POST' 'http://localhost:8080/o/graphql' -d $'{"query": "query {contentSets(page: ___, pageSize: ___, search: ___, siteKey: ___){items {__}, page, pageSize, totalCount}}"}' -u 'test@liferay.com:test'
 	 */
 	@GraphQLField(
-		description = "Retrieves the site's content sets that the user can view, sorted by title. Results can be paginated and searched by title."
+		description = "Retrieves the site's content sets that the user can view and whose item type is supported by the Info framework, sorted by title. Results can be paginated and searched by title."
 	)
 	public ContentSetPage contentSets(
 			@GraphQLName("siteKey") @NotEmpty String siteKey,
@@ -8140,4 +8140,4 @@ public class Query {
 	private com.liferay.portal.kernel.model.User _user;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-155409940
+// LIFERAY-REST-BUILDER-HASH:-1136002190
