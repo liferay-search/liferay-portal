@@ -91,7 +91,6 @@ public class ContentSetResourceTest extends BaseContentSetResourceTestCase {
 		ContentSet contentSet, List<ContentSet> contentSets) {
 
 		Assert.assertFalse(
-			contentSets.toString(),
 			ListUtil.exists(
 				contentSets,
 				curContentSet -> equals(contentSet, curContentSet)));

@@ -104,7 +104,6 @@ public class ContentSetProviderResourceTest
 		List<ContentSetProvider> contentSetProviders) {
 
 		Assert.assertFalse(
-			contentSetProviders.toString(),
 			ListUtil.exists(
 				contentSetProviders,
 				curContentSetProvider -> equals(
