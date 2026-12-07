@@ -130,13 +130,17 @@ public class ContentSetResourceTest extends BaseContentSetResourceTestCase {
 	private void _testGetSiteContentSetsPageWithSearch() throws Exception {
 		String search = StringUtil.toLowerCase(RandomTestUtil.randomString());
 
+		AssetListEntry assetListEntry = _addAssetListEntry(
+			testGroup.getGroupId(),
+			StringBundler.concat(
+				"b", StringUtil.toLowerCase(RandomTestUtil.randomString()),
+				search, StringUtil.toLowerCase(RandomTestUtil.randomString())));
+
+		assetListEntry.setAssetEntrySubtype(RandomTestUtil.randomString());
+
 		ContentSet contentSet1 = _toContentSet(
-			_addAssetListEntry(
-				testGroup.getGroupId(),
-				StringBundler.concat(
-					"b", StringUtil.toLowerCase(RandomTestUtil.randomString()),
-					search,
-					StringUtil.toLowerCase(RandomTestUtil.randomString()))));
+			_assetListEntryLocalService.updateAssetListEntry(assetListEntry));
+
 		ContentSet contentSet2 = _toContentSet(
 			_addAssetListEntry(
 				testGroup.getGroupId(),
