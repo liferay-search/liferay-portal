@@ -74,6 +74,7 @@ public class ContentSetProviderResourceTest
 		_testGetSiteContentSetProvidersPageWhenContentSetProviderIsNotAvailable();
 		_testGetSiteContentSetProvidersPageWithSearch();
 		_testGetSiteContentSetProvidersPageWithSiteContentSetProvider();
+		_testGetSiteContentSetProvidersPageWithUserContentSetProvider();
 		_testGetSiteContentSetProvidersPageWithoutViewPermission();
 	}
 
@@ -107,6 +108,20 @@ public class ContentSetProviderResourceTest
 				contentSetProviders,
 				curContentSetProvider -> equals(
 					contentSetProvider, curContentSetProvider)));
+	}
+
+	private ContentSetProviderResource _getContentSetProviderResource(
+		String password, User user) {
+
+		return ContentSetProviderResource.builder(
+		).authentication(
+			user.getEmailAddress(), password
+		).endpoint(
+			testCompany.getVirtualHostname(),
+			PortalUtil.getPortalServerPort(false), "http"
+		).locale(
+			LocaleUtil.getDefault()
+		).build();
 	}
 
 	private List<ContentSetProvider> _getContentSetProviders(long siteId)
@@ -214,6 +229,39 @@ public class ContentSetProviderResourceTest
 			_getContentSetProviders(irrelevantGroup.getGroupId()));
 	}
 
+	private void _testGetSiteContentSetProvidersPageWithUserContentSetProvider()
+		throws Exception {
+
+		String password = RandomTestUtil.randomString();
+
+		User user = UserTestUtil.addUser(testCompany, password);
+
+		ContentSetProvider contentSetProvider = randomContentSetProvider();
+
+		_registerInfoCollectionProvider(
+			() -> {
+				ServiceContext serviceContext =
+					ServiceContextThreadLocal.getServiceContext();
+
+				return serviceContext.getUserId() == user.getUserId();
+			},
+			contentSetProvider);
+
+		ContentSetProviderResource userContentSetProviderResource =
+			_getContentSetProviderResource(password, user);
+
+		Page<ContentSetProvider> page =
+			userContentSetProviderResource.getSiteContentSetProvidersPage(
+				testGroup.getGroupId(), null, Pagination.of(1, 500));
+
+		assertContains(
+			contentSetProvider, (List<ContentSetProvider>)page.getItems());
+
+		_assertNotContains(
+			contentSetProvider,
+			_getContentSetProviders(testGroup.getGroupId()));
+	}
+
 	private void _testGetSiteContentSetProvidersPageWithoutViewPermission()
 		throws Exception {
 
@@ -225,18 +273,9 @@ public class ContentSetProviderResourceTest
 
 		String password = RandomTestUtil.randomString();
 
-		User user = UserTestUtil.addUser(testCompany, password);
-
 		ContentSetProviderResource userContentSetProviderResource =
-			ContentSetProviderResource.builder(
-			).authentication(
-				user.getEmailAddress(), password
-			).endpoint(
-				testCompany.getVirtualHostname(),
-				PortalUtil.getPortalServerPort(false), "http"
-			).locale(
-				LocaleUtil.getDefault()
-			).build();
+			_getContentSetProviderResource(
+				password, UserTestUtil.addUser(testCompany, password));
 
 		assertHttpResponseStatusCode(
 			404,
