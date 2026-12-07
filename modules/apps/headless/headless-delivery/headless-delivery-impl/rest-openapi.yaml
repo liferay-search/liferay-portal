@@ -13697,7 +13697,7 @@ paths:
     "/sites/{siteId}/content-sets":
         get:
             description:
-                Retrieves the site's content sets that the user can view, sorted by title. Results can be paginated and searched by title.
+                Retrieves the site's content sets that the user can view and whose item type is supported by the Info framework, sorted by title. Results can be paginated and searched by title.
             operationId: getSiteContentSetsPage
             parameters:
                 -   in: path
