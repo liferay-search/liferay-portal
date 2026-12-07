@@ -9,6 +9,7 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.asset.list.constants.AssetListEntryTypeConstants;
 import com.liferay.asset.list.model.AssetListEntry;
 import com.liferay.asset.list.service.AssetListEntryLocalService;
+import com.liferay.document.library.kernel.model.DLFileEntry;
 import com.liferay.headless.delivery.client.dto.v1_0.ContentSet;
 import com.liferay.headless.delivery.client.pagination.Page;
 import com.liferay.headless.delivery.client.pagination.Pagination;
@@ -55,6 +56,7 @@ public class ContentSetResourceTest extends BaseContentSetResourceTestCase {
 	public void testGetSiteContentSetsPage() throws Exception {
 		super.testGetSiteContentSetsPage();
 
+		_testGetSiteContentSetsPageWhenAssetListEntryItemTypeIsDLFileEntry();
 		_testGetSiteContentSetsPageWhenAssetListEntryItemTypeIsNotSupported();
 		_testGetSiteContentSetsPageWithSearch();
 		_testGetSiteContentSetsPageWithoutAssetListEntryViewPermission();
@@ -107,6 +109,24 @@ public class ContentSetResourceTest extends BaseContentSetResourceTestCase {
 		).locale(
 			LocaleUtil.getDefault()
 		).build();
+	}
+
+	private void _testGetSiteContentSetsPageWhenAssetListEntryItemTypeIsDLFileEntry()
+		throws Exception {
+
+		AssetListEntry assetListEntry = _addAssetListEntry(
+			testGroup.getGroupId(), RandomTestUtil.randomString());
+
+		assetListEntry.setAssetEntryType(DLFileEntry.class.getName());
+
+		assetListEntry = _assetListEntryLocalService.updateAssetListEntry(
+			assetListEntry);
+
+		Page<ContentSet> page = contentSetResource.getSiteContentSetsPage(
+			testGroup.getGroupId(), null, Pagination.of(1, 500));
+
+		assertContains(
+			_toContentSet(assetListEntry), (List<ContentSet>)page.getItems());
 	}
 
 	private void _testGetSiteContentSetsPageWhenAssetListEntryItemTypeIsNotSupported()
