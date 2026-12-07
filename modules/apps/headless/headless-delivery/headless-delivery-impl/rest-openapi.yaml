@@ -5345,12 +5345,12 @@ components:
                     type: string
                 itemSubtype:
                     description:
-                        The subtype of the items in the content set.
+                        The subtype of the item that contains the repeatable field.
                     readOnly: true
                     type: string
                 itemType:
                     description:
-                        The class name of the items in the content set.
+                        The class name of the item that contains the repeatable field.
                     readOnly: true
                     type: string
                 key:
