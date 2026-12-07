@@ -82,6 +82,8 @@ public class RepeatableFieldContentSetProviderResourceTest
 		_testGetSiteRepeatableFieldContentSetProvidersPageWhenItemTypeHasNoRepeatableFields();
 		_testGetSiteRepeatableFieldContentSetProvidersPageWhenTitleIsNull();
 		_testGetSiteRepeatableFieldContentSetProvidersPageWithSearch();
+		_testGetSiteRepeatableFieldContentSetProvidersPageWithoutItemSubtype();
+		_testGetSiteRepeatableFieldContentSetProvidersPageWithoutRequiredItemSubtype();
 		_testGetSiteRepeatableFieldContentSetProvidersPageWithoutViewPermission();
 	}
 
@@ -361,6 +363,48 @@ public class RepeatableFieldContentSetProviderResourceTest
 				_toRepeatableFieldContentSetProvider(
 					infoField1, itemSubtype, itemType)),
 			(List<RepeatableFieldContentSetProvider>)page.getItems());
+	}
+
+	private void _testGetSiteRepeatableFieldContentSetProvidersPageWithoutItemSubtype()
+		throws Exception {
+
+		String itemType = RandomTestUtil.randomString();
+
+		InfoField<?> infoField = _getInfoField(
+			RandomTestUtil.randomString(), true);
+
+		_registerRepeatableFieldsInfoItemFormProvider(
+			Arrays.asList(infoField), null, itemType);
+
+		Page<RepeatableFieldContentSetProvider> page =
+			repeatableFieldContentSetProviderResource.
+				getSiteRepeatableFieldContentSetProvidersPage(
+					testGroup.getGroupId(), null, itemType, null,
+					Pagination.of(1, 10));
+
+		assertEquals(
+			Collections.singletonList(
+				_toRepeatableFieldContentSetProvider(
+					infoField, null, itemType)),
+			(List<RepeatableFieldContentSetProvider>)page.getItems());
+	}
+
+	private void _testGetSiteRepeatableFieldContentSetProvidersPageWithoutRequiredItemSubtype()
+		throws Exception {
+
+		String itemType = RandomTestUtil.randomString();
+
+		_registerRepeatableFieldsInfoItemFormProvider(
+			Arrays.asList(_getInfoField(RandomTestUtil.randomString(), true)),
+			RandomTestUtil.randomString(), itemType);
+
+		Page<RepeatableFieldContentSetProvider> page =
+			repeatableFieldContentSetProviderResource.
+				getSiteRepeatableFieldContentSetProvidersPage(
+					testGroup.getGroupId(), null, itemType, null,
+					Pagination.of(1, 10));
+
+		Assert.assertEquals(0, page.getTotalCount());
 	}
 
 	private void _testGetSiteRepeatableFieldContentSetProvidersPageWithoutViewPermission()
