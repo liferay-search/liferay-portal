@@ -9,6 +9,7 @@ import com.liferay.arquillian.extension.junit.bridge.junit.Arquillian;
 import com.liferay.headless.delivery.client.dto.v1_0.RepeatableFieldContentSetProvider;
 import com.liferay.headless.delivery.client.pagination.Page;
 import com.liferay.headless.delivery.client.pagination.Pagination;
+import com.liferay.headless.delivery.client.resource.v1_0.RepeatableFieldContentSetProviderResource;
 import com.liferay.info.collection.provider.RepeatableFieldInfoItemCollectionProvider;
 import com.liferay.info.exception.NoSuchFormVariationException;
 import com.liferay.info.field.InfoField;
@@ -21,10 +22,18 @@ import com.liferay.info.item.provider.InfoItemFormVariationsProvider;
 import com.liferay.info.item.provider.RepeatableFieldsInfoItemFormProvider;
 import com.liferay.info.localized.InfoLocalizedValue;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
+import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.test.rule.Inject;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -73,6 +82,7 @@ public class RepeatableFieldContentSetProviderResourceTest
 		_testGetSiteRepeatableFieldContentSetProvidersPageWhenItemTypeHasNoRepeatableFields();
 		_testGetSiteRepeatableFieldContentSetProvidersPageWhenTitleIsNull();
 		_testGetSiteRepeatableFieldContentSetProvidersPageWithSearch();
+		_testGetSiteRepeatableFieldContentSetProvidersPageWithoutViewPermission();
 	}
 
 	@Override
@@ -353,6 +363,39 @@ public class RepeatableFieldContentSetProviderResourceTest
 			(List<RepeatableFieldContentSetProvider>)page.getItems());
 	}
 
+	private void _testGetSiteRepeatableFieldContentSetProvidersPageWithoutViewPermission()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		group.setType(GroupConstants.TYPE_SITE_PRIVATE);
+
+		group = _groupLocalService.updateGroup(group);
+
+		String password = RandomTestUtil.randomString();
+
+		User user = UserTestUtil.addUser(testCompany, password);
+
+		RepeatableFieldContentSetProviderResource
+			userRepeatableFieldContentSetProviderResource =
+				RepeatableFieldContentSetProviderResource.builder(
+				).authentication(
+					user.getEmailAddress(), password
+				).endpoint(
+					testCompany.getVirtualHostname(),
+					PortalUtil.getPortalServerPort(false), "http"
+				).locale(
+					LocaleUtil.getDefault()
+				).build();
+
+		assertHttpResponseStatusCode(
+			404,
+			userRepeatableFieldContentSetProviderResource.
+				getSiteRepeatableFieldContentSetProvidersPageHttpResponse(
+					group.getGroupId(), null, RandomTestUtil.randomString(),
+					null, Pagination.of(1, 10)));
+	}
+
 	private RepeatableFieldContentSetProvider
 		_toRepeatableFieldContentSetProvider(
 			InfoFieldSetEntry infoFieldSetEntry, String itemSubtype,
@@ -372,6 +415,9 @@ public class RepeatableFieldContentSetProviderResourceTest
 
 		return repeatableFieldContentSetProvider;
 	}
+
+	@Inject
+	private GroupLocalService _groupLocalService;
 
 	private final List<ServiceRegistration<?>> _serviceRegistrations =
 		new ArrayList<>();

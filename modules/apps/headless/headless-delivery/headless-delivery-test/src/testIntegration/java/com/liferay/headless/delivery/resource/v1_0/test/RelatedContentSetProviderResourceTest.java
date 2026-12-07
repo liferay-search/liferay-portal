@@ -10,15 +10,25 @@ import com.liferay.asset.kernel.model.AssetEntry;
 import com.liferay.headless.delivery.client.dto.v1_0.RelatedContentSetProvider;
 import com.liferay.headless.delivery.client.pagination.Page;
 import com.liferay.headless.delivery.client.pagination.Pagination;
+import com.liferay.headless.delivery.client.resource.v1_0.RelatedContentSetProviderResource;
 import com.liferay.info.collection.provider.CollectionQuery;
 import com.liferay.info.collection.provider.RelatedInfoItemCollectionProvider;
 import com.liferay.info.collection.provider.SingleFormVariationInfoCollectionProvider;
 import com.liferay.info.pagination.InfoPage;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.petra.string.StringBundler;
+import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
+import com.liferay.portal.kernel.model.User;
+import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
+import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.PortalUtil;
 import com.liferay.portal.kernel.util.StringUtil;
+import com.liferay.portal.test.rule.Inject;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -61,6 +71,7 @@ public class RelatedContentSetProviderResourceTest
 		_testGetSiteRelatedContentSetProvidersPage();
 		_testGetSiteRelatedContentSetProvidersPageWithAssetSourceItemType();
 		_testGetSiteRelatedContentSetProvidersPageWithSearch();
+		_testGetSiteRelatedContentSetProvidersPageWithoutViewPermission();
 	}
 
 	@Override
@@ -242,6 +253,42 @@ public class RelatedContentSetProviderResourceTest
 				relatedContentSetProvider2, relatedContentSetProvider1),
 			(List<RelatedContentSetProvider>)page.getItems());
 	}
+
+	private void _testGetSiteRelatedContentSetProvidersPageWithoutViewPermission()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		group.setType(GroupConstants.TYPE_SITE_PRIVATE);
+
+		group = _groupLocalService.updateGroup(group);
+
+		String password = RandomTestUtil.randomString();
+
+		User user = UserTestUtil.addUser(testCompany, password);
+
+		RelatedContentSetProviderResource
+			userRelatedContentSetProviderResource =
+				RelatedContentSetProviderResource.builder(
+				).authentication(
+					user.getEmailAddress(), password
+				).endpoint(
+					testCompany.getVirtualHostname(),
+					PortalUtil.getPortalServerPort(false), "http"
+				).locale(
+					LocaleUtil.getDefault()
+				).build();
+
+		assertHttpResponseStatusCode(
+			404,
+			userRelatedContentSetProviderResource.
+				getSiteRelatedContentSetProvidersPageHttpResponse(
+					group.getGroupId(), null, RandomTestUtil.randomString(),
+					Pagination.of(1, 10)));
+	}
+
+	@Inject
+	private GroupLocalService _groupLocalService;
 
 	private final List<ServiceRegistration<?>> _serviceRegistrations =
 		new ArrayList<>();
