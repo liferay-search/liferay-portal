@@ -47,8 +47,8 @@ public class ContentSetResourceImpl extends BaseContentSetResourceImpl {
 			PermissionThreadLocal.getPermissionChecker(), siteId,
 			ActionKeys.VIEW);
 
-		long[] groupIds = {siteId};
 		String[] assetEntryTypes = _getAssetEntryTypes();
+		long[] groupIds = {siteId};
 
 		if (Validator.isNull(search)) {
 			return Page.of(
