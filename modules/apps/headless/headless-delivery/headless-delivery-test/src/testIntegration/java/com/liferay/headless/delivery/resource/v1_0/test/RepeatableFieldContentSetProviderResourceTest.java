@@ -79,7 +79,7 @@ public class RepeatableFieldContentSetProviderResourceTest
 		_testGetSiteRepeatableFieldContentSetProvidersPage();
 		_testGetSiteRepeatableFieldContentSetProvidersPageWhenItemSubtypeIsFromAnotherSite();
 		_testGetSiteRepeatableFieldContentSetProvidersPageWhenItemSubtypeIsInvalid();
-		_testGetSiteRepeatableFieldContentSetProvidersPageWhenItemTypeHasNoRepeatableFields();
+		_testGetSiteRepeatableFieldContentSetProvidersPageWhenItemTypeIsNotSupported();
 		_testGetSiteRepeatableFieldContentSetProvidersPageWhenTitleIsNull();
 		_testGetSiteRepeatableFieldContentSetProvidersPageWithSearch();
 		_testGetSiteRepeatableFieldContentSetProvidersPageWithoutItemSubtype();
@@ -260,14 +260,14 @@ public class RepeatableFieldContentSetProviderResourceTest
 		Assert.assertEquals(0, page.getTotalCount());
 	}
 
-	private void _testGetSiteRepeatableFieldContentSetProvidersPageWhenItemTypeHasNoRepeatableFields()
+	private void _testGetSiteRepeatableFieldContentSetProvidersPageWhenItemTypeIsNotSupported()
 		throws Exception {
 
 		Page<RepeatableFieldContentSetProvider> page =
 			repeatableFieldContentSetProviderResource.
 				getSiteRepeatableFieldContentSetProvidersPage(
-					testGroup.getGroupId(), RandomTestUtil.randomString(),
-					RandomTestUtil.randomString(), null, Pagination.of(1, 10));
+					testGroup.getGroupId(), null, RandomTestUtil.randomString(),
+					null, Pagination.of(1, 10));
 
 		Assert.assertEquals(0, page.getTotalCount());
 	}
