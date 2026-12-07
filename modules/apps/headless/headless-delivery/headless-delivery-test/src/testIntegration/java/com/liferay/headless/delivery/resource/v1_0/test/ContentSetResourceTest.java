@@ -151,6 +151,8 @@ public class ContentSetResourceTest extends BaseContentSetResourceTestCase {
 		Page<ContentSet> page = contentSetResource.getSiteContentSetsPage(
 			testGroup.getGroupId(), search, Pagination.of(1, 10));
 
+		Assert.assertEquals(2, page.getTotalCount());
+
 		assertEquals(
 			Arrays.asList(contentSet2, contentSet1),
 			(List<ContentSet>)page.getItems());
