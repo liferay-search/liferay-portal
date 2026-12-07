@@ -101,7 +101,7 @@ public class RepeatableFieldContentSetProvider implements Serializable {
 	private Supplier<String> _fieldNameSupplier;
 
 	@io.swagger.v3.oas.annotations.media.Schema(
-		description = "The subtype of the items in the content set."
+		description = "The subtype of the item that contains the repeatable field."
 	)
 	public String getItemSubtype() {
 		if (_itemSubtypeSupplier != null) {
@@ -136,7 +136,9 @@ public class RepeatableFieldContentSetProvider implements Serializable {
 		};
 	}
 
-	@GraphQLField(description = "The subtype of the items in the content set.")
+	@GraphQLField(
+		description = "The subtype of the item that contains the repeatable field."
+	)
 	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
 	protected String itemSubtype;
 
@@ -144,7 +146,7 @@ public class RepeatableFieldContentSetProvider implements Serializable {
 	private Supplier<String> _itemSubtypeSupplier;
 
 	@io.swagger.v3.oas.annotations.media.Schema(
-		description = "The class name of the items in the content set."
+		description = "The class name of the item that contains the repeatable field."
 	)
 	public String getItemType() {
 		if (_itemTypeSupplier != null) {
@@ -180,7 +182,7 @@ public class RepeatableFieldContentSetProvider implements Serializable {
 	}
 
 	@GraphQLField(
-		description = "The class name of the items in the content set."
+		description = "The class name of the item that contains the repeatable field."
 	)
 	@JsonProperty(access = JsonProperty.Access.READ_ONLY)
 	protected String itemType;
@@ -505,4 +507,4 @@ public class RepeatableFieldContentSetProvider implements Serializable {
 	private Map<String, Serializable> _extendedProperties;
 
 }
-// LIFERAY-REST-BUILDER-HASH:-110721061
+// LIFERAY-REST-BUILDER-HASH:1988470861
