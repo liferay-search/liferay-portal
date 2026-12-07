@@ -17,10 +17,11 @@ import com.liferay.info.item.InfoItemFormVariation;
 import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.info.item.provider.InfoItemFormVariationsProvider;
 import com.liferay.info.item.provider.RepeatableFieldsInfoItemFormProvider;
-import com.liferay.layout.util.LayoutServiceContextHelper;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
-import com.liferay.portal.kernel.service.GroupLocalService;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.service.permission.GroupPermissionUtil;
 import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.Validator;
 import com.liferay.portal.vulcan.pagination.Page;
@@ -52,15 +53,17 @@ public class RepeatableFieldContentSetProviderResourceImpl
 				Pagination pagination)
 		throws Exception {
 
+		GroupPermissionUtil.check(
+			PermissionThreadLocal.getPermissionChecker(), siteId,
+			ActionKeys.VIEW);
+
 		return ContentSetProviderUtil.getContentSetProvidersPage(
-			_groupLocalService.getGroup(siteId), _layoutServiceContextHelper,
-			pagination, search, RepeatableFieldContentSetProvider::getTitle,
-			() -> transform(
+			transform(
 				_getRepeatableInfoFieldSetEntries(
 					siteId, itemSubtype, itemType),
 				infoFieldSetEntry -> _toRepeatableFieldContentSetProvider(
 					itemSubtype, infoFieldSetEntry, itemType)),
-			contextUser);
+			pagination, search, RepeatableFieldContentSetProvider::getTitle);
 	}
 
 	private List<InfoFieldSetEntry> _getRepeatableInfoFieldSetEntries(
@@ -154,12 +157,6 @@ public class RepeatableFieldContentSetProviderResourceImpl
 		RepeatableFieldContentSetProviderResourceImpl.class);
 
 	@Reference
-	private GroupLocalService _groupLocalService;
-
-	@Reference
 	private InfoItemServiceRegistry _infoItemServiceRegistry;
-
-	@Reference
-	private LayoutServiceContextHelper _layoutServiceContextHelper;
 
 }

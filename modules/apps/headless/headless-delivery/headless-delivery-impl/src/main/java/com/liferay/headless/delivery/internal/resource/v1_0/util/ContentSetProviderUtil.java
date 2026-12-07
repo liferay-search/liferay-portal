@@ -49,6 +49,14 @@ public class ContentSetProviderUtil {
 			contentSetProviders = unsafeSupplier.get();
 		}
 
+		return getContentSetProvidersPage(
+			contentSetProviders, pagination, search, titleFunction);
+	}
+
+	public static <T> Page<T> getContentSetProvidersPage(
+		List<T> contentSetProviders, Pagination pagination, String search,
+		Function<T, String> titleFunction) {
+
 		if (Validator.isNotNull(search)) {
 			String lowerCaseSearch = StringUtil.toLowerCase(search);
 
