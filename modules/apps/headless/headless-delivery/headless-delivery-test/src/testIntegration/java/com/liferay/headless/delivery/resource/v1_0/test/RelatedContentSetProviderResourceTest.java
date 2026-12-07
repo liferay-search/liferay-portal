@@ -18,13 +18,11 @@ import com.liferay.journal.model.JournalArticle;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 
@@ -213,8 +211,8 @@ public class RelatedContentSetProviderResourceTest
 
 		relatedContentSetProvider1.setTitle(
 			StringBundler.concat(
-				RandomTestUtil.randomString(), StringUtil.toUpperCase(search),
-				RandomTestUtil.randomString()));
+				"B", RandomTestUtil.randomString(),
+				StringUtil.toUpperCase(search), RandomTestUtil.randomString()));
 
 		_registerRelatedInfoItemCollectionProvider(
 			true, relatedContentSetProvider1);
@@ -224,7 +222,7 @@ public class RelatedContentSetProviderResourceTest
 
 		relatedContentSetProvider2.setTitle(
 			StringBundler.concat(
-				RandomTestUtil.randomString(), search,
+				"a", RandomTestUtil.randomString(), search,
 				RandomTestUtil.randomString()));
 
 		_registerRelatedInfoItemCollectionProvider(
@@ -240,12 +238,8 @@ public class RelatedContentSetProviderResourceTest
 					Pagination.of(1, 10));
 
 		assertEquals(
-			ListUtil.sort(
-				Arrays.asList(
-					relatedContentSetProvider1, relatedContentSetProvider2),
-				Comparator.comparing(
-					RelatedContentSetProvider::getTitle,
-					String.CASE_INSENSITIVE_ORDER)),
+			Arrays.asList(
+				relatedContentSetProvider2, relatedContentSetProvider1),
 			(List<RelatedContentSetProvider>)page.getItems());
 	}
 

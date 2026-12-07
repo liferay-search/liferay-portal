@@ -38,7 +38,6 @@ import com.liferay.portal.kernel.util.StringUtil;
 import com.liferay.portal.test.rule.Inject;
 
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
 
 import org.junit.Assert;
@@ -135,14 +134,14 @@ public class ContentSetResourceTest extends BaseContentSetResourceTestCase {
 			_addAssetListEntry(
 				testGroup.getGroupId(),
 				StringBundler.concat(
-					StringUtil.toLowerCase(RandomTestUtil.randomString()),
+					"b", StringUtil.toLowerCase(RandomTestUtil.randomString()),
 					search,
 					StringUtil.toLowerCase(RandomTestUtil.randomString()))));
 		ContentSet contentSet2 = _toContentSet(
 			_addAssetListEntry(
 				testGroup.getGroupId(),
 				StringBundler.concat(
-					StringUtil.toLowerCase(RandomTestUtil.randomString()),
+					"a", StringUtil.toLowerCase(RandomTestUtil.randomString()),
 					search,
 					StringUtil.toLowerCase(RandomTestUtil.randomString()))));
 
@@ -153,9 +152,7 @@ public class ContentSetResourceTest extends BaseContentSetResourceTestCase {
 			testGroup.getGroupId(), search, Pagination.of(1, 10));
 
 		assertEquals(
-			ListUtil.sort(
-				Arrays.asList(contentSet1, contentSet2),
-				Comparator.comparing(ContentSet::getTitle)),
+			Arrays.asList(contentSet2, contentSet1),
 			(List<ContentSet>)page.getItems());
 	}
 

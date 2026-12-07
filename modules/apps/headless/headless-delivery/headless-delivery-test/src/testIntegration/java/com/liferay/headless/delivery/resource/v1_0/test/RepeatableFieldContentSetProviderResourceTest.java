@@ -23,7 +23,6 @@ import com.liferay.info.localized.InfoLocalizedValue;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
-import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.StringUtil;
 
@@ -31,7 +30,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
@@ -285,7 +283,7 @@ public class RepeatableFieldContentSetProviderResourceTest
 		).build();
 
 		_registerRepeatableFieldsInfoItemFormProvider(
-			Arrays.asList(infoField1, infoField2), itemSubtype, itemType);
+			Arrays.asList(infoField2, infoField1), itemSubtype, itemType);
 
 		Page<RepeatableFieldContentSetProvider> page =
 			repeatableFieldContentSetProviderResource.
@@ -325,12 +323,12 @@ public class RepeatableFieldContentSetProviderResourceTest
 
 		InfoField<?> infoField1 = _getInfoField(
 			StringBundler.concat(
-				RandomTestUtil.randomString(), StringUtil.toUpperCase(search),
-				RandomTestUtil.randomString()),
+				"B", RandomTestUtil.randomString(),
+				StringUtil.toUpperCase(search), RandomTestUtil.randomString()),
 			true);
 		InfoField<?> infoField2 = _getInfoField(
 			StringBundler.concat(
-				RandomTestUtil.randomString(), search,
+				"a", RandomTestUtil.randomString(), search,
 				RandomTestUtil.randomString()),
 			true);
 
@@ -347,15 +345,11 @@ public class RepeatableFieldContentSetProviderResourceTest
 					Pagination.of(1, 10));
 
 		assertEquals(
-			ListUtil.sort(
-				Arrays.asList(
-					_toRepeatableFieldContentSetProvider(
-						infoField1, itemSubtype, itemType),
-					_toRepeatableFieldContentSetProvider(
-						infoField2, itemSubtype, itemType)),
-				Comparator.comparing(
-					RepeatableFieldContentSetProvider::getTitle,
-					String.CASE_INSENSITIVE_ORDER)),
+			Arrays.asList(
+				_toRepeatableFieldContentSetProvider(
+					infoField2, itemSubtype, itemType),
+				_toRepeatableFieldContentSetProvider(
+					infoField1, itemSubtype, itemType)),
 			(List<RepeatableFieldContentSetProvider>)page.getItems());
 	}
 

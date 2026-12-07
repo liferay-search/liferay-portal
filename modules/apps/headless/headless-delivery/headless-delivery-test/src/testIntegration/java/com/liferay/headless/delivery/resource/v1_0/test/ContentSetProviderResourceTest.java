@@ -33,7 +33,6 @@ import com.liferay.portal.test.rule.Inject;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.BooleanSupplier;
@@ -158,8 +157,8 @@ public class ContentSetProviderResourceTest
 
 		contentSetProvider1.setTitle(
 			StringBundler.concat(
-				RandomTestUtil.randomString(), StringUtil.toUpperCase(search),
-				RandomTestUtil.randomString()));
+				"B", RandomTestUtil.randomString(),
+				StringUtil.toUpperCase(search), RandomTestUtil.randomString()));
 
 		_registerInfoCollectionProvider(() -> true, contentSetProvider1);
 
@@ -167,7 +166,7 @@ public class ContentSetProviderResourceTest
 
 		contentSetProvider2.setTitle(
 			StringBundler.concat(
-				RandomTestUtil.randomString(), search,
+				"a", RandomTestUtil.randomString(), search,
 				RandomTestUtil.randomString()));
 
 		_registerInfoCollectionProvider(() -> true, contentSetProvider2);
@@ -178,10 +177,8 @@ public class ContentSetProviderResourceTest
 			contentSetProviderResource.getSiteContentSetProvidersPage(
 				testGroup.getGroupId(), search, Pagination.of(1, 10));
 
-		List<ContentSetProvider> contentSetProviders = ListUtil.sort(
-			Arrays.asList(contentSetProvider1, contentSetProvider2),
-			Comparator.comparing(
-				ContentSetProvider::getTitle, String.CASE_INSENSITIVE_ORDER));
+		List<ContentSetProvider> contentSetProviders = Arrays.asList(
+			contentSetProvider2, contentSetProvider1);
 
 		assertEquals(
 			contentSetProviders, (List<ContentSetProvider>)page.getItems());
