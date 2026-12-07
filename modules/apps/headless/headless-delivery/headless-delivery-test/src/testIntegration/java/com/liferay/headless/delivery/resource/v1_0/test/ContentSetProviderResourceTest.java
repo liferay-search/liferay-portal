@@ -14,7 +14,6 @@ import com.liferay.info.collection.provider.CollectionQuery;
 import com.liferay.info.collection.provider.InfoCollectionProvider;
 import com.liferay.info.collection.provider.SingleFormVariationInfoCollectionProvider;
 import com.liferay.info.pagination.InfoPage;
-import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.GroupConstants;
@@ -80,7 +79,7 @@ public class ContentSetProviderResourceTest
 
 	@Override
 	protected String[] getAdditionalAssertFieldNames() {
-		return new String[] {"itemType", "key", "title"};
+		return new String[] {"itemSubtype", "itemType", "key", "title"};
 	}
 
 	@Override
@@ -197,13 +196,6 @@ public class ContentSetProviderResourceTest
 
 		assertEquals(
 			contentSetProviders, (List<ContentSetProvider>)page.getItems());
-
-		Assert.assertEquals(
-			TransformUtil.transform(
-				contentSetProviders, ContentSetProvider::getItemSubtype),
-			TransformUtil.transform(
-				(List<ContentSetProvider>)page.getItems(),
-				ContentSetProvider::getItemSubtype));
 	}
 
 	private void _testGetSiteContentSetProvidersPageWithSiteContentSetProvider()
