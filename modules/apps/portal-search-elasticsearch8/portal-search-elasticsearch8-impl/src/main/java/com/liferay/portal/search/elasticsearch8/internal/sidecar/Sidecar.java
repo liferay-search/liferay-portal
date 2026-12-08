@@ -16,6 +16,7 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
+import com.liferay.portal.kernel.util.ListUtil;
 import com.liferay.portal.kernel.util.OSDetector;
 import com.liferay.portal.kernel.util.ObjectValuePair;
 import com.liferay.portal.kernel.util.PropsValues;
@@ -39,7 +40,6 @@ import java.nio.ByteBuffer;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 
 import java.security.CodeSource;
 import java.security.ProtectionDomain;
@@ -71,6 +71,8 @@ public class Sidecar {
 		_sidecarProcessFile = sidecarProcessFile;
 		_sidecarWorkPath = sidecarWorkPath;
 
+		_sidecarClassDataSharingArchive = new SidecarClassDataSharingArchive(
+			sidecarHomePath);
 		_sidecarTempPath = Path.of(
 			SystemProperties.get(SystemProperties.TMP_DIR), "sidecar");
 	}
@@ -222,6 +224,9 @@ public class Sidecar {
 		_address = address;
 		_processChannel = processChannel;
 		_restartFutureListener = futureListener;
+
+		_sidecarClassDataSharingArchive.dump(
+			bootstrapClassPath, _getModuleArguments());
 	}
 
 	public void stop() {
@@ -261,6 +266,8 @@ public class Sidecar {
 
 			_processChannel = null;
 		}
+
+		_sidecarClassDataSharingArchive.cancelDump();
 
 		PathUtil.deleteDir(_sidecarTempPath);
 	}
@@ -328,7 +335,7 @@ public class Sidecar {
 
 	private String _getBootstrapClassPath() {
 		return _createClasspath(
-			Paths.get(PropsValues.LIFERAY_SHIELDED_CONTAINER_LIB_PORTAL_DIR),
+			Path.of(PropsValues.LIFERAY_SHIELDED_CONTAINER_LIB_PORTAL_DIR),
 			path -> _fileNameContains(path, "petra"));
 	}
 
@@ -385,25 +392,14 @@ public class Sidecar {
 		}
 
 		arguments.add("-Djava.io.tmpdir=" + _sidecarTempPath.toAbsolutePath());
-		arguments.add("--enable-native-access=ALL-UNNAMED");
-		arguments.add(
-			"--enable-native-access=org.elasticsearch.nativeaccess," +
-				"org.apache.lucene.core");
 
 		if (OSDetector.isLinux()) {
 			arguments.add("-XX:-UseContainerSupport");
 		}
 
-		// Modules
+		arguments.addAll(_getModuleArguments());
 
-		arguments.add("--add-modules=jdk.incubator.vector");
-		arguments.add("--add-modules=jdk.management.agent");
-		arguments.add("--add-modules=jdk.net");
-		arguments.add("--add-modules=ALL-MODULE-PATH");
-		arguments.add(
-			"--add-opens=org.elasticsearch.server/org.elasticsearch." +
-				"bootstrap=ALL-UNNAMED");
-		arguments.add("--module-path=" + _sidecarHomePath.resolve("lib"));
+		arguments.addAll(_sidecarClassDataSharingArchive.getJVMArguments());
 
 		// Apply agent to load modified classes
 
@@ -427,6 +423,19 @@ public class Sidecar {
 		arguments.add("-javaagent:" + agentPath);
 
 		return arguments;
+	}
+
+	private List<String> _getModuleArguments() {
+		return ListUtil.fromArray(
+			"--add-modules=ALL-MODULE-PATH",
+			"--add-modules=jdk.incubator.vector",
+			"--add-modules=jdk.management.agent", "--add-modules=jdk.net",
+			"--add-opens=org.elasticsearch.server/org.elasticsearch." +
+				"bootstrap=ALL-UNNAMED",
+			"--enable-native-access=ALL-UNNAMED",
+			"--enable-native-access=org.elasticsearch.nativeaccess," +
+				"org.apache.lucene.core",
+			"--module-path=" + _sidecarHomePath.resolve("lib"));
 	}
 
 	private String _getNodeName() {
@@ -602,6 +611,8 @@ public class Sidecar {
 	private ProcessChannel<Serializable> _processChannel;
 	private final ProcessExecutor _processExecutor;
 	private FutureListener<Serializable> _restartFutureListener;
+	private final SidecarClassDataSharingArchive
+		_sidecarClassDataSharingArchive;
 	private final Path _sidecarHomePath;
 	private SidecarManager _sidecarManager;
 	private final File _sidecarProcessFile;
