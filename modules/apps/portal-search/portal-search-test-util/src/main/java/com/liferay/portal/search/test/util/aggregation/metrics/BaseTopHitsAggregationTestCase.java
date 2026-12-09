@@ -136,6 +136,38 @@ public abstract class BaseTopHitsAggregationTestCase
 			});
 	}
 
+	@Test
+	public void testTopHitsAggregationWithFetchSourceFalse() throws Exception {
+		_addDocument();
+
+		TopHitsAggregation topHitsAggregation = aggregations.topHits("topHits");
+
+		topHitsAggregation.setFetchSource(false);
+
+		assertSearch(
+			indexingTestHelper -> {
+				indexingTestHelper.defineRequest(
+					searchRequestBuilder -> searchRequestBuilder.addAggregation(
+						topHitsAggregation));
+
+				indexingTestHelper.search();
+
+				TopHitsAggregationResult topHitsAggregationResult =
+					indexingTestHelper.getAggregationResult(topHitsAggregation);
+
+				SearchHits searchHits =
+					topHitsAggregationResult.getSearchHits();
+
+				List<SearchHit> searchHitsList = searchHits.getSearchHits();
+
+				SearchHit searchHit = searchHitsList.get(0);
+
+				Map<String, Object> sourcesMap = searchHit.getSourcesMap();
+
+				Assert.assertTrue(sourcesMap.isEmpty());
+			});
+	}
+
 	protected void assertBucket(Bucket bucket, long count, Integer priority) {
 		Assert.assertEquals(count, bucket.getDocCount());
 
