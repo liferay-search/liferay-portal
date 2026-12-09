@@ -1406,7 +1406,7 @@ public class ElasticsearchAggregationVisitor
 			}
 
 			if (topHitsAggregation.getFetchSourceExclude() != null) {
-				sourceFilterbuilder.includes(
+				sourceFilterbuilder.excludes(
 					Arrays.asList(topHitsAggregation.getFetchSourceExclude()));
 			}
 
