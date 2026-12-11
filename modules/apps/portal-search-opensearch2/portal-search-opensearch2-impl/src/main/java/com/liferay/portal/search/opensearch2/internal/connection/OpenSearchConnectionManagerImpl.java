@@ -6,7 +6,6 @@
 package com.liferay.portal.search.opensearch2.internal.connection;
 
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.cluster.ClusterExecutor;
 import com.liferay.portal.kernel.cluster.ClusterNode;
 import com.liferay.portal.kernel.log.Log;
@@ -20,7 +19,6 @@ import com.liferay.portal.search.opensearch2.internal.configuration.OpenSearchCo
 import java.net.InetAddress;
 
 import java.util.List;
-import java.util.Map;
 
 import org.opensearch.client.json.JsonpMapper;
 import org.opensearch.client.json.jackson.JacksonJsonpMapper;
@@ -105,16 +103,9 @@ public class OpenSearchConnectionManagerImpl
 			return null;
 		}
 
-		Map<String, String> localClusterConnectionConfigurations =
-			currentCrossClusterReplicationConfigurationHelper.
-				getLocalClusterConnectionIdsMap();
-
-		String localClusterNodeHostName =
-			portalInetAddress.getHostName() + StringPool.COLON +
-				localClusterNode.getPortalPort();
-
-		return localClusterConnectionConfigurations.get(
-			localClusterNodeHostName);
+		return currentCrossClusterReplicationConfigurationHelper.
+			getLocalClusterConnectionId(
+				portalInetAddress, localClusterNode.getPortalPort());
 	}
 
 	@Override
