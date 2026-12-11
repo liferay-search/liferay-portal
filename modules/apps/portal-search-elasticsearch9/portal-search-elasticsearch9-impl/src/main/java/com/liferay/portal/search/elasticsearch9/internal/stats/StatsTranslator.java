@@ -18,6 +18,7 @@ import co.elastic.clients.elasticsearch._types.aggregations.SumAggregate;
 import co.elastic.clients.elasticsearch._types.aggregations.ValueCountAggregate;
 import co.elastic.clients.elasticsearch.core.SearchRequest;
 
+import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.search.stats.StatsRequest;
 import com.liferay.portal.search.stats.StatsResponse;
 import com.liferay.portal.search.stats.StatsResponseBuilder;
@@ -137,7 +138,8 @@ public class StatsTranslator {
 
 			ValueCountAggregate valueCountAggregate = aggregate.valueCount();
 
-			statsResponseBuilder.count((long)valueCountAggregate.value());
+			statsResponseBuilder.count(
+				GetterUtil.getLong(valueCountAggregate.value()));
 		}
 
 		statsResponseBuilder.field(field);
@@ -147,7 +149,8 @@ public class StatsTranslator {
 
 			MaxAggregate maxAggregate = aggregate.max();
 
-			statsResponseBuilder.max(maxAggregate.value());
+			statsResponseBuilder.max(
+				GetterUtil.getDouble(maxAggregate.value()));
 		}
 
 		if (statsRequest.isMean()) {
@@ -155,7 +158,8 @@ public class StatsTranslator {
 
 			StatsAggregate statsAggregate = aggregate.stats();
 
-			statsResponseBuilder.mean(statsAggregate.avg());
+			statsResponseBuilder.mean(
+				GetterUtil.getDouble(statsAggregate.avg()));
 		}
 
 		if (statsRequest.isMin()) {
@@ -163,7 +167,8 @@ public class StatsTranslator {
 
 			MinAggregate minAggregate = aggregate.min();
 
-			statsResponseBuilder.min(minAggregate.value());
+			statsResponseBuilder.min(
+				GetterUtil.getDouble(minAggregate.value()));
 		}
 
 		if (statsRequest.isMissing()) {
@@ -181,7 +186,7 @@ public class StatsTranslator {
 				aggregate.extendedStats();
 
 			statsResponseBuilder.standardDeviation(
-				extendedStatsAggregate.stdDeviation());
+				GetterUtil.getDouble(extendedStatsAggregate.stdDeviation()));
 		}
 
 		if (statsRequest.isSum()) {
@@ -189,7 +194,8 @@ public class StatsTranslator {
 
 			SumAggregate sumAggregate = aggregate.sum();
 
-			statsResponseBuilder.sum(sumAggregate.value());
+			statsResponseBuilder.sum(
+				GetterUtil.getDouble(sumAggregate.value()));
 		}
 
 		if (statsRequest.isSumOfSquares()) {
@@ -199,7 +205,7 @@ public class StatsTranslator {
 				aggregate.extendedStats();
 
 			statsResponseBuilder.sumOfSquares(
-				extendedStatsAggregate.sumOfSquares());
+				GetterUtil.getDouble(extendedStatsAggregate.sumOfSquares()));
 		}
 
 		return statsResponseBuilder.build();

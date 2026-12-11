@@ -171,7 +171,8 @@ public class ElasticsearchAggregationResultTranslator
 		AvgAggregate avgAggregate = _aggregate.avg();
 
 		return AggregationResults.INSTANCE.avg(
-			avgAggregation.getName(), avgAggregate.value());
+			avgAggregation.getName(),
+			GetterUtil.getDouble(avgAggregate.value()));
 	}
 
 	@Override
@@ -283,12 +284,17 @@ public class ElasticsearchAggregationResultTranslator
 			_aggregate.extendedStats();
 
 		return AggregationResults.INSTANCE.extendedStats(
-			extendedStatsAggregation.getName(), extendedStatsAggregate.avg(),
-			extendedStatsAggregate.count(), extendedStatsAggregate.min(),
-			extendedStatsAggregate.max(), extendedStatsAggregate.sum(),
-			extendedStatsAggregate.sumOfSquares(),
-			extendedStatsAggregate.variance(),
-			extendedStatsAggregate.stdDeviation());
+			extendedStatsAggregation.getName(),
+			GetterUtil.getDouble(extendedStatsAggregate.avg()),
+			extendedStatsAggregate.count(),
+			GetterUtil.getDouble(
+				extendedStatsAggregate.min(), Double.POSITIVE_INFINITY),
+			GetterUtil.getDouble(
+				extendedStatsAggregate.max(), Double.NEGATIVE_INFINITY),
+			extendedStatsAggregate.sum(),
+			GetterUtil.getDouble(extendedStatsAggregate.sumOfSquares()),
+			GetterUtil.getDouble(extendedStatsAggregate.variance()),
+			GetterUtil.getDouble(extendedStatsAggregate.stdDeviation()));
 	}
 
 	@Override
@@ -476,7 +482,8 @@ public class ElasticsearchAggregationResultTranslator
 		MaxAggregate maxAggregate = _aggregate.max();
 
 		return AggregationResults.INSTANCE.max(
-			maxAggregation.getName(), maxAggregate.value());
+			maxAggregation.getName(),
+			GetterUtil.getDouble(maxAggregate.value()));
 	}
 
 	@Override
@@ -484,7 +491,8 @@ public class ElasticsearchAggregationResultTranslator
 		MinAggregate minAggregate = _aggregate.min();
 
 		return AggregationResults.INSTANCE.min(
-			minAggregation.getName(), minAggregate.value());
+			minAggregation.getName(),
+			GetterUtil.getDouble(minAggregate.value()));
 	}
 
 	@Override
@@ -683,8 +691,12 @@ public class ElasticsearchAggregationResultTranslator
 		StatsAggregate statsAggregate = _aggregate.stats();
 
 		return AggregationResults.INSTANCE.stats(
-			statsAggregation.getName(), statsAggregate.avg(),
-			statsAggregate.count(), statsAggregate.min(), statsAggregate.max(),
+			statsAggregation.getName(),
+			GetterUtil.getDouble(statsAggregate.avg()), statsAggregate.count(),
+			GetterUtil.getDouble(
+				statsAggregate.min(), Double.POSITIVE_INFINITY),
+			GetterUtil.getDouble(
+				statsAggregate.max(), Double.NEGATIVE_INFINITY),
 			statsAggregate.sum());
 	}
 
@@ -693,7 +705,8 @@ public class ElasticsearchAggregationResultTranslator
 		SumAggregate sumAggregate = _aggregate.sum();
 
 		return AggregationResults.INSTANCE.sum(
-			sumAggregation.getName(), sumAggregate.value());
+			sumAggregation.getName(),
+			GetterUtil.getDouble(sumAggregate.value()));
 	}
 
 	@Override
@@ -739,10 +752,9 @@ public class ElasticsearchAggregationResultTranslator
 
 		ValueCountAggregate valueCountAggregate = _aggregate.valueCount();
 
-		Double value = Double.valueOf(valueCountAggregate.value());
-
 		return AggregationResults.INSTANCE.valueCount(
-			valueCountAggregation.getName(), value.longValue());
+			valueCountAggregation.getName(),
+			GetterUtil.getLong(valueCountAggregate.value()));
 	}
 
 	@Override
@@ -752,7 +764,8 @@ public class ElasticsearchAggregationResultTranslator
 		WeightedAvgAggregate weightedAvgAggregate = _aggregate.weightedAvg();
 
 		return AggregationResults.INSTANCE.weightedAvg(
-			weightedAvgAggregation.getName(), weightedAvgAggregate.value());
+			weightedAvgAggregation.getName(),
+			GetterUtil.getDouble(weightedAvgAggregate.value()));
 	}
 
 	protected List<AggregationResult> translate(
