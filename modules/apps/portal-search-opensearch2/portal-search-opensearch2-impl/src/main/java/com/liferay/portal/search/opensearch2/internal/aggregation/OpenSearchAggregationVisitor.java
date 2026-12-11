@@ -1372,27 +1372,31 @@ public class OpenSearchAggregationVisitor
 			topHitsAggregationBuilder::size, topHitsAggregation.getSize());
 
 		if (topHitsAggregation.getFetchSource() != null) {
-			SourceConfig.Builder sourceConfigBuilder =
-				new SourceConfig.Builder();
+			if (topHitsAggregation.getFetchSource()) {
+				SourceFilter.Builder sourceFilterbuilder =
+					SourceConfigBuilders.filter();
 
-			sourceConfigBuilder.fetch(topHitsAggregation.getFetchSource());
+				if (topHitsAggregation.getFetchSourceInclude() != null) {
+					sourceFilterbuilder.includes(
+						Arrays.asList(
+							topHitsAggregation.getFetchSourceInclude()));
+				}
 
-			SourceFilter.Builder sourceFilterbuilder =
-				SourceConfigBuilders.filter();
+				if (topHitsAggregation.getFetchSourceExclude() != null) {
+					sourceFilterbuilder.excludes(
+						Arrays.asList(
+							topHitsAggregation.getFetchSourceExclude()));
+				}
 
-			if (topHitsAggregation.getFetchSourceInclude() != null) {
-				sourceFilterbuilder.includes(
-					Arrays.asList(topHitsAggregation.getFetchSourceInclude()));
+				topHitsAggregationBuilder.source(
+					SourceConfig.of(
+						sourceConfig -> sourceConfig.filter(
+							sourceFilterbuilder.build())));
 			}
-
-			if (topHitsAggregation.getFetchSourceExclude() != null) {
-				sourceFilterbuilder.includes(
-					Arrays.asList(topHitsAggregation.getFetchSourceExclude()));
+			else {
+				topHitsAggregationBuilder.source(
+					SourceConfig.of(sourceConfig -> sourceConfig.fetch(false)));
 			}
-
-			sourceConfigBuilder.filter(sourceFilterbuilder.build());
-
-			topHitsAggregationBuilder.source(sourceConfigBuilder.build());
 		}
 
 		ListUtil.isNotEmptyForEach(
