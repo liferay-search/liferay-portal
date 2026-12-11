@@ -36,7 +36,7 @@ definition {
 	}
 
 	@summary = "Default summary"
-	macro setupCrossClusterReplication(portalCluster = null) {
+	macro setupCrossClusterReplication() {
 		ApplicationsMenu.gotoRootPortlet(
 			panel = "Control Panel",
 			portlet = "System Settings");
@@ -50,26 +50,9 @@ definition {
 
 		var elasticsearchHostname = "localhost";
 
-		if (${portalCluster} == "true") {
-			FormFields.editRepeatableTextMultiline(
-				fieldName = "ccrLocalClusterConnectionConfigurations",
-				fieldValue = "${elasticsearchHostname}:8080,localcluster",
-				repeatableFieldNumber = 1);
-
-			FormFields.addRepeatableField(
-				fieldName = "Local Cluster Configurations",
-				repeatableFieldNumber = 1);
-
-			FormFields.editRepeatableTextMultiline(
-				fieldName = "ccrLocalClusterConnectionConfigurations",
-				fieldValue = "${elasticsearchHostname}:9080,localcluster",
-				repeatableFieldNumber = 2);
-		}
-		else {
-			FormFields.editTextMultiline(
-				fieldName = "ccrLocalClusterConnectionConfigurations",
-				fieldValue = "${elasticsearchHostname}:8080,localcluster");
-		}
+		FormFields.editTextMultiline(
+			fieldName = "ccrLocalClusterConnectionConfigurations",
+			fieldValue = "${elasticsearchHostname}:8080,localcluster");
 
 		SystemSettings.saveConfiguration();
 
