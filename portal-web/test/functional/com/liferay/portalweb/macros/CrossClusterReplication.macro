@@ -1,25 +1,6 @@
 definition {
 
 	@summary = "Default summary"
-	macro cleanWorkflowIndex(workflowIndexName = null) {
-		var companyId = JSONCompany.getCompanyId();
-		var portalHostname = "localhost";
-
-		var cleanCurl = '''
-			http://${portalHostname}:9200/liferay-${companyId}-${workflowIndexName}/_delete_by_query?pretty \
-				-H 'Content-Type: application/json' \
-				-d '{
-					"query": {
-						"match_all": {
-						}
-					}
-				}'
-		''';
-
-		com.liferay.poshi.runner.util.JSONCurlUtil.post(${cleanCurl});
-	}
-
-	@summary = "Default summary"
 	macro getNumberOfSuccessfulWriteRequests(indexName = null) {
 		var companyId = JSONCompany.getCompanyId();
 		var portalHostname = "localhost";
@@ -99,31 +80,6 @@ definition {
 
 			fail("A follower index is in red status.");
 		}
-	}
-
-	@summary = "Default summary"
-	macro setupWorkflow() {
-		Navigator.openURL();
-
-		ProductMenu.gotoPortlet(
-			category = "Configuration",
-			portlet = "Workflow");
-
-		Workflow.configureWorkflow(
-			workflowDefinition = "Single Approver",
-			workflowResourceValue = "Blogs Entry");
-
-		ProductMenu.gotoPortlet(
-			category = "Content & Data",
-			panel = "Site Administration",
-			portlet = "Blogs");
-
-		Blogs.addWithWorkflow(
-			entryContent = "Blogs Entry Content",
-			entrySubtitle = "Subtitle",
-			entryTitle = "Blogs Entry Title");
-
-		Navigator.openURL();
 	}
 
 }
