@@ -5,6 +5,8 @@
 
 package com.liferay.portal.search.ccr;
 
+import java.net.InetAddress;
+
 import java.util.List;
 import java.util.Map;
 
@@ -15,6 +17,9 @@ import org.osgi.annotation.versioning.ProviderType;
  */
 @ProviderType
 public interface CrossClusterReplicationConfigurationHelper {
+
+	public String getLocalClusterConnectionId(
+		InetAddress inetAddress, int port);
 
 	public List<String> getLocalClusterConnectionIds();
 

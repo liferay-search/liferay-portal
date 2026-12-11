@@ -11,7 +11,6 @@ import co.elastic.clients.json.jackson.JacksonJsonpMapper;
 
 import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.StringBundler;
-import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.concurrent.SystemExecutorServiceUtil;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
@@ -250,16 +249,14 @@ public class ElasticsearchConnectionManager
 			return localClusterConnectionIds.get(0);
 		}
 
-		Map<String, String> localClusterConnectionConfigurations =
-			currentCrossClusterReplicationConfigurationHelper.
-				getLocalClusterConnectionIdsMap();
+		if (currentCrossClusterReplicationConfigurationHelper == null) {
+			return null;
+		}
 
-		String localClusterNodeHostName =
-			portalInetSocketAddress.getHostName() + StringPool.COLON +
-				portalInetSocketAddress.getPort();
-
-		return localClusterConnectionConfigurations.get(
-			localClusterNodeHostName);
+		return currentCrossClusterReplicationConfigurationHelper.
+			getLocalClusterConnectionId(
+				portalInetSocketAddress.getAddress(),
+				portalInetSocketAddress.getPort());
 	}
 
 	@Override

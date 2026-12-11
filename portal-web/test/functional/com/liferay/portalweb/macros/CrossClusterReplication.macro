@@ -1,25 +1,6 @@
 definition {
 
 	@summary = "Default summary"
-	macro cleanWorkflowIndex(workflowIndexName = null) {
-		var companyId = JSONCompany.getCompanyId();
-		var portalHostname = "localhost";
-
-		var cleanCurl = '''
-			http://${portalHostname}:9200/liferay-${companyId}-${workflowIndexName}/_delete_by_query?pretty \
-				-H 'Content-Type: application/json' \
-				-d '{
-					"query": {
-						"match_all": {
-						}
-					}
-				}'
-		''';
-
-		com.liferay.poshi.runner.util.JSONCurlUtil.post(${cleanCurl});
-	}
-
-	@summary = "Default summary"
 	macro getNumberOfSuccessfulWriteRequests(indexName = null) {
 		var companyId = JSONCompany.getCompanyId();
 		var portalHostname = "localhost";
@@ -36,7 +17,7 @@ definition {
 	}
 
 	@summary = "Default summary"
-	macro setupCrossClusterReplication(portalCluster = null) {
+	macro setupCrossClusterReplication() {
 		ApplicationsMenu.gotoRootPortlet(
 			panel = "Control Panel",
 			portlet = "System Settings");
@@ -50,26 +31,9 @@ definition {
 
 		var elasticsearchHostname = "localhost";
 
-		if (${portalCluster} == "true") {
-			FormFields.editRepeatableTextMultiline(
-				fieldName = "ccrLocalClusterConnectionConfigurations",
-				fieldValue = "${elasticsearchHostname}:8080,localcluster",
-				repeatableFieldNumber = 1);
-
-			FormFields.addRepeatableField(
-				fieldName = "Local Cluster Configurations",
-				repeatableFieldNumber = 1);
-
-			FormFields.editRepeatableTextMultiline(
-				fieldName = "ccrLocalClusterConnectionConfigurations",
-				fieldValue = "${elasticsearchHostname}:9080,localcluster",
-				repeatableFieldNumber = 2);
-		}
-		else {
-			FormFields.editTextMultiline(
-				fieldName = "ccrLocalClusterConnectionConfigurations",
-				fieldValue = "${elasticsearchHostname}:8080,localcluster");
-		}
+		FormFields.editTextMultiline(
+			fieldName = "ccrLocalClusterConnectionConfigurations",
+			fieldValue = "${elasticsearchHostname}:8080,localcluster");
 
 		SystemSettings.saveConfiguration();
 
@@ -116,31 +80,6 @@ definition {
 
 			fail("A follower index is in red status.");
 		}
-	}
-
-	@summary = "Default summary"
-	macro setupWorkflow() {
-		Navigator.openURL();
-
-		ProductMenu.gotoPortlet(
-			category = "Configuration",
-			portlet = "Workflow");
-
-		Workflow.configureWorkflow(
-			workflowDefinition = "Single Approver",
-			workflowResourceValue = "Blogs Entry");
-
-		ProductMenu.gotoPortlet(
-			category = "Content & Data",
-			panel = "Site Administration",
-			portlet = "Blogs");
-
-		Blogs.addWithWorkflow(
-			entryContent = "Blogs Entry Content",
-			entrySubtitle = "Subtitle",
-			entryTitle = "Blogs Entry Title");
-
-		Navigator.openURL();
 	}
 
 }
