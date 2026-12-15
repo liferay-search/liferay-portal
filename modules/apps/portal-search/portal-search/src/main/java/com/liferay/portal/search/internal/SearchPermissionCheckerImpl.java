@@ -425,14 +425,18 @@ public class SearchPermissionCheckerImpl implements SearchPermissionChecker {
 		Object searchPermissionContextObject = searchContext.getAttribute(
 			"searchPermissionContext");
 
+		if ((searchPermissionContextObject ==
+				_NULL_SEARCH_PERMISSION_CONTEXT) &&
+			indexer.isFilterSearch()) {
+
+			return null;
+		}
+
 		SearchPermissionContext searchPermissionContext = null;
 
-		if (searchPermissionContextObject != null) {
-			if (searchPermissionContextObject ==
-					_NULL_SEARCH_PERMISSION_CONTEXT) {
-
-				return null;
-			}
+		if ((searchPermissionContextObject != null) &&
+			(searchPermissionContextObject !=
+				_NULL_SEARCH_PERMISSION_CONTEXT)) {
 
 			searchPermissionContext =
 				(SearchPermissionContext)searchPermissionContextObject;
