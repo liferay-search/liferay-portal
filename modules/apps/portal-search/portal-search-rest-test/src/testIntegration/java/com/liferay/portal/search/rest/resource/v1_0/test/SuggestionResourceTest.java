@@ -18,9 +18,11 @@ import com.liferay.portal.configuration.test.util.CompanyConfigurationTemporaryS
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.GroupConstants;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.repository.model.FileEntry;
+import com.liferay.portal.kernel.service.GroupLocalService;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.test.TestInfo;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
@@ -103,6 +105,7 @@ public class SuggestionResourceTest extends BaseSuggestionResourceTestCase {
 		_testPostSuggestionsPageWithSuggestionsSizeLimit();
 		_testPostSuggestionsPageWithoutViewPermission();
 		_testPostSuggestionsPageWithoutViewPermissionOnDestinationLayout();
+		_testPostSuggestionsPageWithoutViewPermissionOnGroup();
 	}
 
 	private FileEntry _addFileEntry() throws Exception {
@@ -114,6 +117,22 @@ public class SuggestionResourceTest extends BaseSuggestionResourceTestCase {
 			ContentTypes.TEXT_PLAIN, title, StringPool.BLANK, StringPool.BLANK,
 			StringPool.BLANK, RandomTestUtil.randomBytes(), null, null, null,
 			_serviceContext);
+	}
+
+	private void _assertGroupNotFound(
+			Long groupId, String scope, SuggestionResource suggestionResource)
+		throws Exception {
+
+		try {
+			_postGroupSuggestionsPage(groupId, scope, suggestionResource);
+
+			Assert.fail();
+		}
+		catch (Problem.ProblemException problemException) {
+			Problem problem = problemException.getProblem();
+
+			Assert.assertEquals("NOT_FOUND", problem.getStatus());
+		}
 	}
 
 	private void _assertNotFound(
@@ -301,6 +320,23 @@ public class SuggestionResourceTest extends BaseSuggestionResourceTestCase {
 		return HttpComponentsUtil.getParameter(
 			suggestionAttributesJSONObject.getString("assetURL"),
 			"p_l_back_url_title", false);
+	}
+
+	private Page<SuggestionsContributorResults> _postGroupSuggestionsPage(
+			Long groupId, String scope, SuggestionResource suggestionResource)
+		throws Exception {
+
+		return suggestionResource.postSuggestionsPage(
+			null, null, groupId, RandomTestUtil.randomString(),
+			_layout.getPlid(), scope, RandomTestUtil.randomString(),
+			new SuggestionsContributorConfiguration[] {
+				new SuggestionsContributorConfiguration() {
+					{
+						contributorName = "basic";
+						displayGroupName = RandomTestUtil.randomString();
+					}
+				}
+			});
 	}
 
 	private Page<SuggestionsContributorResults> _postSuggestionsPage(
@@ -720,8 +756,53 @@ public class SuggestionResourceTest extends BaseSuggestionResourceTestCase {
 			_getLayoutName(layout.getFriendlyURL(), userSuggestionResource));
 	}
 
+	private void _testPostSuggestionsPageWithoutViewPermissionOnGroup()
+		throws Exception {
+
+		Group group = GroupTestUtil.addGroup();
+
+		group.setType(GroupConstants.TYPE_SITE_RESTRICTED);
+
+		group = _groupLocalService.updateGroup(group);
+
+		User user = UserTestUtil.addUser(
+			testCompany, PropsValues.DEFAULT_ADMIN_PASSWORD);
+
+		SuggestionResource userSuggestionResource = SuggestionResource.builder(
+		).authentication(
+			user.getEmailAddress(), PropsValues.DEFAULT_ADMIN_PASSWORD
+		).endpoint(
+			testCompany.getVirtualHostname(),
+			PortalUtil.getPortalServerPort(false), "http"
+		).locale(
+			LocaleUtil.getDefault()
+		).build();
+
+		_assertGroupNotFound(
+			group.getGroupId(), "this-site", userSuggestionResource);
+		_assertGroupNotFound(
+			null, group.getExternalReferenceCode(), userSuggestionResource);
+
+		_groupLocalService.addUserGroup(user.getUserId(), group.getGroupId());
+
+		Assert.assertNotNull(
+			_postGroupSuggestionsPage(
+				group.getGroupId(), "this-site", userSuggestionResource));
+
+		_groupLocalService.deleteUserGroup(
+			user.getUserId(), group.getGroupId());
+
+		_assertGroupNotFound(
+			group.getGroupId(), "this-site", userSuggestionResource);
+
+		GroupTestUtil.deleteGroup(group);
+	}
+
 	@Inject
 	private DLAppLocalService _dlAppLocalService;
+
+	@Inject
+	private GroupLocalService _groupLocalService;
 
 	private JournalArticle _journalArticle;
 	private Layout _layout;
