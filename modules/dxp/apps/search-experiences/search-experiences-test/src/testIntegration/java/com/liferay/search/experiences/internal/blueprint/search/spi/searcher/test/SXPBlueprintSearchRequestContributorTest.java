@@ -14,8 +14,10 @@ import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.test.util.ConfigurationTemporarySwapper;
 import com.liferay.portal.kernel.json.JSONUtil;
 import com.liferay.portal.kernel.model.Group;
+import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.module.service.Snapshot;
 import com.liferay.portal.kernel.service.ServiceContext;
+import com.liferay.portal.kernel.service.UserLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
@@ -23,6 +25,7 @@ import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.test.util.ServiceContextTestUtil;
 import com.liferay.portal.kernel.test.util.TestPropsValues;
+import com.liferay.portal.kernel.test.util.UserTestUtil;
 import com.liferay.portal.kernel.util.HashMapBuilder;
 import com.liferay.portal.kernel.util.HashMapDictionaryBuilder;
 import com.liferay.portal.kernel.util.Http;
@@ -152,6 +155,23 @@ public class SXPBlueprintSearchRequestContributorTest {
 				"[charlie delta, beta delta, alpha delta]", "", "delta"));
 	}
 
+	@Test
+	public void testUserJobTitle() throws Exception {
+		_test(
+			new String[] {"alpha", "beta"},
+			() -> {
+				_user = UserTestUtil.addUser();
+
+				_user.setJobTitle("gamma\" ]}}");
+
+				_user = _userLocalService.updateUser(_user);
+
+				_assertSearch(
+					"[]", "", RandomTestUtil.randomString(),
+					_sxpBlueprint.getSXPBlueprintId(), _user.getUserId());
+			});
+	}
+
 	@Rule
 	public TestName testName = new TestName();
 
@@ -165,6 +185,16 @@ public class SXPBlueprintSearchRequestContributorTest {
 	private void _assertSearch(
 			String expected, String ipAddress, String keywords,
 			long sxpBlueprintId)
+		throws Exception {
+
+		_assertSearch(
+			expected, ipAddress, keywords, sxpBlueprintId,
+			_serviceContext.getUserId());
+	}
+
+	private void _assertSearch(
+			String expected, String ipAddress, String keywords,
+			long sxpBlueprintId, long userId)
 		throws Exception {
 
 		SearchResponse searchResponse = _searcher.search(
@@ -193,7 +223,7 @@ public class SXPBlueprintSearchRequestContributorTest {
 						_searchContext.setAttribute(
 							"search.experiences.scope.group.id",
 							_group.getGroupId());
-						_searchContext.setUserId(_serviceContext.getUserId());
+						_searchContext.setUserId(userId);
 					}
 				).build()));
 
@@ -289,5 +319,11 @@ public class SXPBlueprintSearchRequestContributorTest {
 
 	@Inject
 	private SXPBlueprintLocalService _sxpBlueprintLocalService;
+
+	@DeleteAfterTestRun
+	private User _user;
+
+	@Inject
+	private UserLocalService _userLocalService;
 
 }

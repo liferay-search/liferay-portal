@@ -1,0 +1,24 @@
+{
+	"queryConfiguration": {
+		"applyIndexerClauses": false,
+		"queryEntries": [
+			{
+				"clauses": [
+					{
+						"context": "query",
+						"occur": "must",
+						"query": {
+							"match": {
+								"localized_title_${context.language_id}": {
+									"operator": "or",
+									"query": "${user.job_title}"
+								}
+							}
+						}
+					}
+				],
+				"enabled": true
+			}
+		]
+	}
+}
