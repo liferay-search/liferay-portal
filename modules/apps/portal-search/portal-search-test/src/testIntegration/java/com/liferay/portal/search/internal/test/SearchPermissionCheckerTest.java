@@ -40,6 +40,7 @@ import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
 import com.liferay.portal.kernel.service.UserGroupLocalServiceUtil;
 import com.liferay.portal.kernel.service.UserGroupRoleLocalServiceUtil;
 import com.liferay.portal.kernel.service.UserLocalServiceUtil;
+import com.liferay.portal.kernel.test.context.ContextUserReplace;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.GroupTestUtil;
 import com.liferay.portal.kernel.test.util.OrganizationTestUtil;
@@ -209,6 +210,36 @@ public class SearchPermissionCheckerTest {
 		_testDepotRolePermissionFilterWhenGroupMember();
 		_testDepotRolePermissionFilterWhenOrganizationMember();
 		_testDepotRolePermissionFilterWhenUserGroupMember();
+	}
+
+	@Test
+	public void testGetPermissionBooleanFilter() throws Exception {
+		_user = UserTestUtil.addUser();
+
+		try (ContextUserReplace contextUserReplace = new ContextUserReplace(
+				_user, PermissionCheckerFactoryUtil.create(_user));
+			ConfigurationTemporarySwapper configurationTemporarySwapper =
+				new ConfigurationTemporarySwapper(
+					"com.liferay.portal.search.configuration." +
+						"SearchPermissionCheckerConfiguration",
+					HashMapDictionaryBuilder.<String, Object>put(
+						"permissionTermsLimit", 1
+					).build())) {
+
+			SearchContext searchContext = new SearchContext();
+
+			_searchPermissionChecker.getPermissionBooleanFilter(
+				TestPropsValues.getCompanyId(), null, _user.getUserId(),
+				"com.liferay.wiki.model.WikiPage", new BooleanFilter(),
+				searchContext);
+
+			BooleanFilter booleanFilter =
+				_searchPermissionChecker.getPermissionBooleanFilter(
+					TestPropsValues.getCompanyId(), null, _user.getUserId(),
+					User.class.getName(), new BooleanFilter(), searchContext);
+
+			Assert.assertTrue(booleanFilter.hasClauses());
+		}
 	}
 
 	@Test
