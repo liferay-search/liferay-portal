@@ -5,6 +5,7 @@
 
 package com.liferay.search.experiences.internal.blueprint.search.request.enhancer;
 
+import com.liferay.petra.function.transform.TransformUtil;
 import com.liferay.petra.reflect.ReflectionUtil;
 import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringBundler;
@@ -29,6 +30,7 @@ import com.liferay.search.experiences.blueprint.parameter.contributor.SXPParamet
 import com.liferay.search.experiences.blueprint.search.request.enhancer.SXPBlueprintSearchRequestEnhancer;
 import com.liferay.search.experiences.internal.blueprint.highlight.HighlightConverter;
 import com.liferay.search.experiences.internal.blueprint.parameter.SXPParameterData;
+import com.liferay.search.experiences.internal.blueprint.parameter.StringArraySXPParameter;
 import com.liferay.search.experiences.internal.blueprint.parameter.util.SXPParameterDataCreatorUtil;
 import com.liferay.search.experiences.internal.blueprint.property.PropertyExpander;
 import com.liferay.search.experiences.internal.blueprint.property.PropertyResolver;
@@ -175,6 +177,14 @@ public class SXPBlueprintSearchRequestEnhancerImpl
 
 			queryEntry.setClauses(() -> clauses);
 		}
+	}
+
+	private String _encode(String value) {
+		return StringUtil.replace(
+			value, new String[] {"\"", "$", "/", "[", "\\", "]"},
+			new String[] {
+				"&#34;", "&#36;", "&#8725;", "&#91;", "&#92;", "&#93;"
+			});
 	}
 
 	private void _enhance(
@@ -425,6 +435,23 @@ public class SXPBlueprintSearchRequestEnhancerImpl
 
 		if ((sxpParameter == null) || !sxpParameter.isTemplateVariable()) {
 			return null;
+		}
+
+		Object value = sxpParameter.getValue();
+
+		if (value instanceof String) {
+			return _encode((String)value);
+		}
+
+		if (value instanceof String[]) {
+			StringArraySXPParameter stringArraySXPParameter =
+				new StringArraySXPParameter(
+					name, true,
+					TransformUtil.transformToArray(
+						Arrays.asList((String[])value), this::_encode,
+						String.class));
+
+			return stringArraySXPParameter.evaluateToString(options);
 		}
 
 		return sxpParameter.evaluateToString(options);
