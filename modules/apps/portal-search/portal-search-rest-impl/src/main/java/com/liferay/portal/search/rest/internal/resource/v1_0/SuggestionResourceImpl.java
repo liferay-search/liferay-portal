@@ -9,6 +9,7 @@ import com.liferay.petra.string.CharPool;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.configuration.module.configuration.ConfigurationProvider;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.Portlet;
 import com.liferay.portal.kernel.portlet.LiferayRenderRequest;
@@ -172,6 +173,16 @@ public class SuggestionResourceImpl extends BaseSuggestionResourceImpl {
 					}));
 	}
 
+	private void _checkGroupsViewPermission(long[] groupIds) throws Exception {
+		PermissionChecker permissionChecker =
+			PermissionThreadLocal.getPermissionChecker();
+
+		for (long groupId : groupIds) {
+			_groupModelResourcePermission.check(
+				permissionChecker, groupId, ActionKeys.VIEW);
+		}
+	}
+
 	private LiferayRenderRequest _createLiferayRenderRequest(
 			Layout layout, ThemeDisplay themeDisplay)
 		throws Exception {
@@ -242,11 +253,19 @@ public class SuggestionResourceImpl extends BaseSuggestionResourceImpl {
 			(Validator.isBlank(scope) && (groupId == null))) {
 		}
 		else if (StringUtil.equals(scope, "this-site") && (groupId != null)) {
-			searchContext.setGroupIds(new long[] {groupId});
+			long[] groupIds = {groupId};
+
+			_checkGroupsViewPermission(groupIds);
+
+			searchContext.setGroupIds(groupIds);
 		}
 		else {
-			searchContext.setGroupIds(
-				ScopeUtil.toGroupIds(contextCompany.getCompanyId(), scope));
+			long[] groupIds = ScopeUtil.toGroupIds(
+				contextCompany.getCompanyId(), scope);
+
+			_checkGroupsViewPermission(groupIds);
+
+			searchContext.setGroupIds(groupIds);
 		}
 
 		searchContext.setKeywords(search);
@@ -313,6 +332,11 @@ public class SuggestionResourceImpl extends BaseSuggestionResourceImpl {
 
 	@Reference
 	private ConfigurationProvider _configurationProvider;
+
+	@Reference(
+		target = "(model.class.name=com.liferay.portal.kernel.model.Group)"
+	)
+	private ModelResourcePermission<Group> _groupModelResourcePermission;
 
 	@Reference
 	private Language _language;
