@@ -7,6 +7,10 @@ package com.liferay.portal.search.tuning.synonyms.web.internal.portlet;
 
 import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.search.engine.SearchEngineInformation;
 import com.liferay.portal.search.engine.adapter.SearchEngineAdapter;
@@ -15,6 +19,8 @@ import com.liferay.portal.search.tuning.synonyms.index.name.SynonymSetIndexNameB
 import com.liferay.portal.search.tuning.synonyms.web.internal.constants.SynonymsPortletKeys;
 import com.liferay.portal.search.tuning.synonyms.web.internal.display.context.SynonymsDisplayBuilder;
 
+import jakarta.portlet.ActionRequest;
+import jakarta.portlet.ActionResponse;
 import jakarta.portlet.Portlet;
 import jakarta.portlet.PortletException;
 import jakarta.portlet.RenderRequest;
@@ -49,6 +55,26 @@ import org.osgi.service.component.annotations.Reference;
 	service = Portlet.class
 )
 public class SynonymsPortlet extends MVCPortlet {
+
+	@Override
+	public void processAction(
+			ActionRequest actionRequest, ActionResponse actionResponse)
+		throws IOException, PortletException {
+
+		PermissionChecker permissionChecker =
+			PermissionThreadLocal.getPermissionChecker();
+
+		if (!permissionChecker.hasPermission(
+				0, SynonymsPortletKeys.SYNONYMS, SynonymsPortletKeys.SYNONYMS,
+				ActionKeys.ACCESS_IN_CONTROL_PANEL)) {
+
+			throw new PortletException(
+				new PrincipalException.MustHavePermission(
+					permissionChecker, ActionKeys.ACCESS_IN_CONTROL_PANEL));
+		}
+
+		super.processAction(actionRequest, actionResponse);
+	}
 
 	@Override
 	public void render(

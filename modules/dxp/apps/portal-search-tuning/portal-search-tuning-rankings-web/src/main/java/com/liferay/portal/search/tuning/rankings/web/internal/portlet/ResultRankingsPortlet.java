@@ -6,9 +6,18 @@
 package com.liferay.portal.search.tuning.rankings.web.internal.portlet;
 
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
+import com.liferay.portal.kernel.security.auth.PrincipalException;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionChecker;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
 import com.liferay.portal.search.tuning.rankings.web.internal.constants.ResultRankingsPortletKeys;
 
+import jakarta.portlet.ActionRequest;
+import jakarta.portlet.ActionResponse;
 import jakarta.portlet.Portlet;
+import jakarta.portlet.PortletException;
+
+import java.io.IOException;
 
 import org.osgi.service.component.annotations.Component;
 
@@ -37,4 +46,26 @@ import org.osgi.service.component.annotations.Component;
 	service = Portlet.class
 )
 public class ResultRankingsPortlet extends MVCPortlet {
+
+	@Override
+	public void processAction(
+			ActionRequest actionRequest, ActionResponse actionResponse)
+		throws IOException, PortletException {
+
+		PermissionChecker permissionChecker =
+			PermissionThreadLocal.getPermissionChecker();
+
+		if (!permissionChecker.hasPermission(
+				0, ResultRankingsPortletKeys.RESULT_RANKINGS,
+				ResultRankingsPortletKeys.RESULT_RANKINGS,
+				ActionKeys.ACCESS_IN_CONTROL_PANEL)) {
+
+			throw new PortletException(
+				new PrincipalException.MustHavePermission(
+					permissionChecker, ActionKeys.ACCESS_IN_CONTROL_PANEL));
+		}
+
+		super.processAction(actionRequest, actionResponse);
+	}
+
 }
