@@ -12,7 +12,9 @@ import com.liferay.portal.kernel.module.configuration.ConfigurationException;
 import com.liferay.portal.kernel.search.facet.Facet;
 import com.liferay.portal.kernel.search.facet.collector.FacetCollector;
 import com.liferay.portal.kernel.search.facet.collector.TermCollector;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.service.permission.UserPermissionUtil;
 import com.liferay.portal.kernel.theme.ThemeDisplay;
 import com.liferay.portal.kernel.util.GetterUtil;
 import com.liferay.portal.kernel.util.ListUtil;
@@ -55,17 +57,19 @@ public class UserSearchFacetDisplayContextBuilder {
 
 		List<TermCollector> termCollectors = getTermCollectors();
 
-		boolean renderNothing = false;
-
-		if (nothingSelected && termCollectors.isEmpty()) {
-			renderNothing = true;
-		}
-
 		UserSearchFacetDisplayContext userSearchFacetDisplayContext =
 			new UserSearchFacetDisplayContext();
 
 		List<BucketDisplayContext> bucketDisplayContexts =
 			_buildBucketDisplayContexts(termCollectors);
+
+		boolean renderNothing = false;
+
+		if ((nothingSelected && termCollectors.isEmpty()) ||
+			bucketDisplayContexts.isEmpty()) {
+
+			renderNothing = true;
+		}
 
 		if (LimitResultCountAccuracyUtil.isLimitResultCountAccuracy(_facet)) {
 			BucketDisplayContextUtil.hideFrequencies(bucketDisplayContexts);
@@ -144,11 +148,17 @@ public class UserSearchFacetDisplayContextBuilder {
 	protected BucketDisplayContext buildBucketDisplayContext(
 		TermCollector termCollector) {
 
-		BucketDisplayContext bucketDisplayContext = new BucketDisplayContext();
-
 		long userId = GetterUtil.getLong(termCollector.getTerm());
 
-		bucketDisplayContext.setBucketText(_getDisplayName(userId));
+		User user = _fetchViewableUser(userId);
+
+		if (user == null) {
+			return null;
+		}
+
+		BucketDisplayContext bucketDisplayContext = new BucketDisplayContext();
+
+		bucketDisplayContext.setBucketText(user.getFullName());
 		bucketDisplayContext.setFilterValue(String.valueOf(userId));
 
 		bucketDisplayContext.setFrequency(termCollector.getFrequency());
@@ -171,10 +181,15 @@ public class UserSearchFacetDisplayContextBuilder {
 			return Collections.emptyList();
 		}
 
+		User user = _fetchViewableUser(GetterUtil.getLong(_paramValues.get(0)));
+
+		if (user == null) {
+			return Collections.emptyList();
+		}
+
 		BucketDisplayContext bucketDisplayContext = new BucketDisplayContext();
 
-		bucketDisplayContext.setBucketText(
-			_getDisplayName(GetterUtil.getLong(_paramValues.get(0))));
+		bucketDisplayContext.setBucketText(user.getFullName());
 		bucketDisplayContext.setFilterValue(_paramValues.get(0));
 		bucketDisplayContext.setFrequency(0);
 		bucketDisplayContext.setFrequencyVisible(_frequenciesVisible);
@@ -225,7 +240,14 @@ public class UserSearchFacetDisplayContextBuilder {
 				break;
 			}
 
-			bucketDisplayContexts.add(buildBucketDisplayContext(termCollector));
+			BucketDisplayContext bucketDisplayContext =
+				buildBucketDisplayContext(termCollector);
+
+			if (bucketDisplayContext == null) {
+				continue;
+			}
+
+			bucketDisplayContexts.add(bucketDisplayContext);
 		}
 
 		String order = BucketDisplayContextUtil.fetchOrder(
@@ -241,14 +263,19 @@ public class UserSearchFacetDisplayContextBuilder {
 		return bucketDisplayContexts;
 	}
 
-	private String _getDisplayName(long userId) {
+	private User _fetchViewableUser(long userId) {
 		User user = _userLocalService.fetchUser(userId);
 
-		if (user == null) {
-			return "[" + userId + "]";
+		if ((user == null) ||
+			(user.getCompanyId() != _themeDisplay.getCompanyId()) ||
+			!UserPermissionUtil.contains(
+				_themeDisplay.getPermissionChecker(), userId,
+				ActionKeys.VIEW)) {
+
+			return null;
 		}
 
-		return user.getFullName();
+		return user;
 	}
 
 	private String _getFirstParamValue() {
