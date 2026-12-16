@@ -11,6 +11,7 @@ import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.User;
 import com.liferay.portal.kernel.search.facet.collector.TermCollector;
 import com.liferay.portal.kernel.service.UserLocalService;
+import com.liferay.portal.kernel.service.permission.UserPermissionUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.search.web.internal.BaseFacetDisplayContextTestCase;
@@ -21,9 +22,13 @@ import com.liferay.portal.test.rule.LiferayUnitTestRule;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.junit.AfterClass;
+import org.junit.Before;
+import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Rule;
 
+import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 /**
@@ -36,6 +41,17 @@ public class UserSearchFacetDisplayContextTest
 	@Rule
 	public static final LiferayUnitTestRule liferayUnitTestRule =
 		LiferayUnitTestRule.INSTANCE;
+
+	@BeforeClass
+	public static void setUpClassUserPermissionUtil() {
+		_userPermissionUtilMockedStatic = Mockito.mockStatic(
+			UserPermissionUtil.class);
+	}
+
+	@AfterClass
+	public static void tearDownClassUserPermissionUtil() {
+		_userPermissionUtilMockedStatic.close();
+	}
 
 	@Override
 	public FacetDisplayContext createFacetDisplayContext(String parameterValue)
@@ -72,6 +88,14 @@ public class UserSearchFacetDisplayContextTest
 			_userLocalService);
 
 		return userSearchFacetDisplayContextBuilder.build();
+	}
+
+	@Before
+	@Override
+	public void setUp() throws Exception {
+		super.setUp();
+
+		_setUpUserPermissionUtil(true);
 	}
 
 	@Override
@@ -172,6 +196,18 @@ public class UserSearchFacetDisplayContextTest
 
 		return termCollectors;
 	}
+
+	private void _setUpUserPermissionUtil(boolean permission) {
+		_userPermissionUtilMockedStatic.when(
+			() -> UserPermissionUtil.contains(
+				Mockito.any(), Mockito.anyLong(), Mockito.anyString())
+		).thenReturn(
+			permission
+		);
+	}
+
+	private static MockedStatic<UserPermissionUtil>
+		_userPermissionUtilMockedStatic;
 
 	private long _userId;
 	private final UserLocalService _userLocalService = Mockito.mock(
