@@ -20,13 +20,16 @@ import com.liferay.portal.search.web.internal.user.facet.configuration.UserFacet
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import org.junit.AfterClass;
+import org.junit.Assert;
 import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Rule;
+import org.junit.Test;
 
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
@@ -96,6 +99,93 @@ public class UserSearchFacetDisplayContextTest
 		super.setUp();
 
 		_setUpUserPermissionUtil(true);
+	}
+
+	@Override
+	@Test
+	public void testEmptySearchResultsWithPreviousSelection() throws Exception {
+		super.testEmptySearchResultsWithPreviousSelection();
+
+		// Another company
+
+		User user = _userLocalService.fetchUser(_userId);
+
+		Mockito.doReturn(
+			RandomTestUtil.randomLong()
+		).when(
+			user
+		).getCompanyId();
+
+		String filterValue = String.valueOf(_userId);
+
+		_assertNoBucketDisplayContexts(filterValue);
+
+		Mockito.doReturn(
+			0L
+		).when(
+			user
+		).getCompanyId();
+
+		_assertBucketText(user.getFullName(), filterValue);
+
+		// Unknown user
+
+		_assertNoBucketDisplayContexts(
+			String.valueOf(RandomTestUtil.randomLong()));
+
+		// Without view permission
+
+		_setUpUserPermissionUtil(false);
+
+		_assertNoBucketDisplayContexts(filterValue);
+	}
+
+	@Override
+	@Test
+	public void testOneTermWithPreviousSelection() throws Exception {
+		super.testOneTermWithPreviousSelection();
+
+		// Another user without view permission
+
+		long userId = RandomTestUtil.randomLong();
+
+		_addUser(userId, RandomTestUtil.randomString());
+
+		setUpTermCollectors(
+			facetCollector,
+			Arrays.asList(
+				createTermCollector(
+					String.valueOf(_userId), RandomTestUtil.randomInt()),
+				createTermCollector(
+					String.valueOf(userId), RandomTestUtil.randomInt())));
+
+		String filterValue = String.valueOf(_userId);
+
+		FacetDisplayContext facetDisplayContext = createFacetDisplayContext(
+			filterValue);
+
+		List<BucketDisplayContext> bucketDisplayContexts =
+			facetDisplayContext.getBucketDisplayContexts();
+
+		Assert.assertEquals(
+			bucketDisplayContexts.toString(), 2, bucketDisplayContexts.size());
+
+		_userPermissionUtilMockedStatic.when(
+			() -> UserPermissionUtil.contains(
+				Mockito.any(), Mockito.eq(userId), Mockito.anyString())
+		).thenReturn(
+			false
+		);
+
+		User user = _userLocalService.fetchUser(_userId);
+
+		_assertBucketText(user.getFullName(), filterValue);
+
+		// Without view permission
+
+		_setUpUserPermissionUtil(false);
+
+		_assertNoBucketDisplayContexts(String.valueOf(_userId));
 	}
 
 	@Override
@@ -195,6 +285,41 @@ public class UserSearchFacetDisplayContextTest
 		}
 
 		return termCollectors;
+	}
+
+	private void _assertBucketText(
+			String expectedBucketText, String filterValue)
+		throws Exception {
+
+		FacetDisplayContext facetDisplayContext = createFacetDisplayContext(
+			filterValue);
+
+		List<BucketDisplayContext> bucketDisplayContexts =
+			facetDisplayContext.getBucketDisplayContexts();
+
+		BucketDisplayContext bucketDisplayContext = bucketDisplayContexts.get(
+			0);
+
+		Assert.assertEquals(
+			expectedBucketText, bucketDisplayContext.getBucketText());
+
+		Assert.assertEquals(
+			bucketDisplayContexts.toString(), 1, bucketDisplayContexts.size());
+	}
+
+	private void _assertNoBucketDisplayContexts(String filterValue)
+		throws Exception {
+
+		FacetDisplayContext facetDisplayContext = createFacetDisplayContext(
+			filterValue);
+
+		List<BucketDisplayContext> bucketDisplayContexts =
+			facetDisplayContext.getBucketDisplayContexts();
+
+		Assert.assertEquals(
+			bucketDisplayContexts.toString(), 0, bucketDisplayContexts.size());
+
+		Assert.assertTrue(facetDisplayContext.isRenderNothing());
 	}
 
 	private void _setUpUserPermissionUtil(boolean permission) {
