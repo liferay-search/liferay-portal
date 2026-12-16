@@ -6,9 +6,14 @@
 package com.liferay.asset.list.web.internal.portlet.action;
 
 import com.liferay.asset.list.constants.AssetListPortletKeys;
+import com.liferay.asset.list.model.AssetListEntry;
+import com.liferay.asset.list.model.AssetListEntrySegmentsEntryRel;
 import com.liferay.asset.list.service.AssetListEntrySegmentsEntryRelLocalService;
 import com.liferay.portal.kernel.portlet.bridges.mvc.BaseMVCActionCommand;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCActionCommand;
+import com.liferay.portal.kernel.security.permission.ActionKeys;
+import com.liferay.portal.kernel.security.permission.PermissionThreadLocal;
+import com.liferay.portal.kernel.security.permission.resource.ModelResourcePermission;
 import com.liferay.portal.kernel.util.ParamUtil;
 
 import jakarta.portlet.ActionRequest;
@@ -38,9 +43,27 @@ public class UpdateVariationsPriorityMVCActionCommand
 		long[] variationsPriority = ParamUtil.getLongValues(
 			actionRequest, "variationsPriority");
 
+		for (long assetListEntrySegmentsEntryRelId : variationsPriority) {
+			AssetListEntrySegmentsEntryRel assetListEntrySegmentsEntryRel =
+				_assetListEntrySegmentsEntryRelLocalService.
+					getAssetListEntrySegmentsEntryRel(
+						assetListEntrySegmentsEntryRelId);
+
+			_assetListEntryModelResourcePermission.check(
+				PermissionThreadLocal.getPermissionChecker(),
+				assetListEntrySegmentsEntryRel.getAssetListEntryId(),
+				ActionKeys.UPDATE);
+		}
+
 		_assetListEntrySegmentsEntryRelLocalService.updateVariationsPriority(
 			variationsPriority);
 	}
+
+	@Reference(
+		target = "(model.class.name=com.liferay.asset.list.model.AssetListEntry)"
+	)
+	private ModelResourcePermission<AssetListEntry>
+		_assetListEntryModelResourcePermission;
 
 	@Reference
 	private AssetListEntrySegmentsEntryRelLocalService
