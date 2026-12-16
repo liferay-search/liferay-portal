@@ -16,6 +16,10 @@ import com.liferay.portal.search.engine.ConnectionInformation;
 import com.liferay.portal.search.engine.SearchEngineInformation;
 import com.liferay.portal.search.web.internal.low.level.search.options.constants.LowLevelSearchOptionsPortletKeys;
 
+import jakarta.portlet.ActionRequest;
+import jakarta.portlet.ActionResponse;
+import jakarta.portlet.PortletConfig;
+
 import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.LinkedList;
@@ -68,6 +72,22 @@ public class LowLevelSearchOptionsConfigurationAction
 			WebKeys.PORTLET_DISPLAY_CONTEXT, configurationDisplayContext);
 
 		return "/low/level/search/options/configuration.jsp";
+	}
+
+	@Override
+	public void processAction(
+			PortletConfig portletConfig, ActionRequest actionRequest,
+			ActionResponse actionResponse)
+		throws Exception {
+
+		PermissionChecker permissionChecker =
+			PermissionThreadLocal.getPermissionChecker();
+
+		if (!permissionChecker.isOmniadmin()) {
+			throw new PrincipalException.MustBeOmniadmin(permissionChecker);
+		}
+
+		super.processAction(portletConfig, actionRequest, actionResponse);
 	}
 
 	@Reference
