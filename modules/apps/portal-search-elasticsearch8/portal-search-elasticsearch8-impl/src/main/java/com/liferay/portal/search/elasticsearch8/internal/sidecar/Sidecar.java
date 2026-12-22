@@ -224,7 +224,7 @@ public class Sidecar {
 		_restartFutureListener = futureListener;
 	}
 
-	public void stop() {
+	public synchronized void stop() {
 		if (_log.isDebugEnabled()) {
 			_log.debug("Stopping sidecar Elasticsearch");
 		}

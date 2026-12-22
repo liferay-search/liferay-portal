@@ -176,12 +176,12 @@ public class BulkDocumentRequestExecutor {
 	private BulkResponse _getBulkResponse(
 		BulkDocumentRequest bulkDocumentRequest, BulkRequest bulkRequest) {
 
-		ElasticsearchClient elasticsearchClient =
-			_elasticsearchClientResolver.getElasticsearchClient(
-				bulkDocumentRequest.getConnectionId(),
-				bulkDocumentRequest.isPreferLocalCluster());
-
 		for (int i = 0;;) {
+			ElasticsearchClient elasticsearchClient =
+				_elasticsearchClientResolver.getElasticsearchClient(
+					bulkDocumentRequest.getConnectionId(),
+					bulkDocumentRequest.isPreferLocalCluster());
+
 			try {
 				return elasticsearchClient.bulk(bulkRequest);
 			}
