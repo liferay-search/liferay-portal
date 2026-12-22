@@ -27,11 +27,6 @@ public class CollectionUsages {
 		BooleanQuery booleanQuery, long[] groupIds, String key) {
 
 		_booleanQueries.put(key, booleanQuery);
-
-		if (ArrayUtil.isEmpty(groupIds)) {
-			_booleanQueriesAnyGroup = true;
-		}
-
 		Collections.addAll(
 			_booleanQueriesGroupIds, ArrayUtil.toArray(groupIds));
 	}
@@ -64,12 +59,7 @@ public class CollectionUsages {
 		return _booleanQueries.containsKey(key);
 	}
 
-	public boolean isBooleanQueriesAnyGroup() {
-		return _booleanQueriesAnyGroup;
-	}
-
 	private final Map<String, BooleanQuery> _booleanQueries = new HashMap<>();
-	private boolean _booleanQueriesAnyGroup;
 	private final Set<Long> _booleanQueriesGroupIds = new HashSet<>();
 	private final Set<String> _objectEntryIds = new HashSet<>();
 	private final List<Query> _queries = new ArrayList<>();
