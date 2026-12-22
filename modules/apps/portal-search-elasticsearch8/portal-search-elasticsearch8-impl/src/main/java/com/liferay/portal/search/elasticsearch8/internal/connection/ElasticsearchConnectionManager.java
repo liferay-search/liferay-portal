@@ -112,8 +112,9 @@ public class ElasticsearchConnectionManager
 			elasticsearchConnectionSupplier = () -> elasticsearchConnection;
 		}
 
-		_elasticsearchConnectionSuppliers.put(
-			connectionId, elasticsearchConnectionSupplier);
+		_closeElasticsearchConnection(
+			_elasticsearchConnectionSuppliers.put(
+				connectionId, elasticsearchConnectionSupplier));
 	}
 
 	@Override
@@ -290,19 +291,8 @@ public class ElasticsearchConnectionManager
 			return;
 		}
 
-		Supplier<ElasticsearchConnection> elasticsearchConnectionSupplier =
-			_elasticsearchConnectionSuppliers.get(connectionId);
-
-		if (elasticsearchConnectionSupplier == null) {
-			return;
-		}
-
-		ElasticsearchConnection elasticsearchConnection =
-			elasticsearchConnectionSupplier.get();
-
-		elasticsearchConnection.close();
-
-		_elasticsearchConnectionSuppliers.remove(connectionId);
+		_closeElasticsearchConnection(
+			_elasticsearchConnectionSuppliers.remove(connectionId));
 	}
 
 	@Activate
@@ -426,6 +416,29 @@ public class ElasticsearchConnectionManager
 
 	@Reference
 	protected Http http;
+
+	private void _closeElasticsearchConnection(
+		Supplier<ElasticsearchConnection> elasticsearchConnectionSupplier) {
+
+		if (elasticsearchConnectionSupplier == null) {
+			return;
+		}
+
+		ElasticsearchConnection elasticsearchConnection = null;
+
+		try {
+			elasticsearchConnection = elasticsearchConnectionSupplier.get();
+		}
+		catch (Exception exception) {
+			if (_log.isDebugEnabled()) {
+				_log.debug(exception);
+			}
+
+			return;
+		}
+
+		elasticsearchConnection.close();
+	}
 
 	private ElasticsearchConnection _createRemoteElasticsearchConnection() {
 		ElasticsearchConnection.Builder builder =

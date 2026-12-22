@@ -186,6 +186,30 @@ public class OpenSearchConnectionManagerTest {
 	}
 
 	@Test
+	public void testAddConnectionWithExistingConnectionId() {
+		OpenSearchConnection openSearchConnection = Mockito.mock(
+			OpenSearchConnection.class);
+
+		Mockito.when(
+			openSearchConnection.getConnectionId()
+		).thenReturn(
+			_REMOTE_1_CONNECTION_ID
+		);
+
+		_openSearchConnectionManagerImpl.addOpenSearchConnection(
+			openSearchConnection);
+
+		Mockito.verify(
+			_remoteOpenSearchConnection1
+		).close();
+
+		Assert.assertSame(
+			openSearchConnection,
+			_openSearchConnectionManagerImpl.getOpenSearchConnection(
+				_REMOTE_1_CONNECTION_ID));
+	}
+
+	@Test
 	public void testGetExplicitOpenSearchClient() {
 		Assert.assertEquals(
 			_remoteOpenSearchConnection1.getOpenSearchClient(),

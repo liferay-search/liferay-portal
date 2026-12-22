@@ -14,6 +14,7 @@ import com.liferay.portal.security.key.secret.SecretResolver;
 
 import java.util.Map;
 
+import org.osgi.service.component.ComponentConstants;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
@@ -104,7 +105,13 @@ public class ElasticsearchConnectionConfigurationActivationHandler {
 	}
 
 	@Deactivate
-	protected void deactivate() {
+	protected void deactivate(int reason) {
+		if (reason ==
+				ComponentConstants.DEACTIVATION_REASON_CONFIGURATION_MODIFIED) {
+
+			return;
+		}
+
 		elasticsearchConnectionManager.removeElasticsearchConnection(
 			_connectionId);
 	}

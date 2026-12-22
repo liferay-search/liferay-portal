@@ -171,12 +171,12 @@ public class BulkDocumentRequestExecutor {
 	private BulkResponse _getBulkResponse(
 		BulkDocumentRequest bulkDocumentRequest, BulkRequest bulkRequest) {
 
-		OpenSearchClient openSearchClient =
-			_openSearchConnectionManager.getOpenSearchClient(
-				bulkDocumentRequest.getConnectionId(),
-				bulkDocumentRequest.isPreferLocalCluster());
-
 		for (int i = 0;;) {
+			OpenSearchClient openSearchClient =
+				_openSearchConnectionManager.getOpenSearchClient(
+					bulkDocumentRequest.getConnectionId(),
+					bulkDocumentRequest.isPreferLocalCluster());
+
 			try {
 				return openSearchClient.bulk(bulkRequest);
 			}

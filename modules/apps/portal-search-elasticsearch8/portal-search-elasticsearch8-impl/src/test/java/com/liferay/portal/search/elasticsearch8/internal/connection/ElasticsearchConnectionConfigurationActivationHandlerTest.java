@@ -28,6 +28,8 @@ import org.junit.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
+import org.osgi.service.component.ComponentConstants;
+
 /**
  * @author Almir Ferreira
  */
@@ -166,7 +168,15 @@ public class ElasticsearchConnectionConfigurationActivationHandlerTest {
 			_elasticsearchConnectionManager.getElasticsearchConnection(
 				connectionId));
 
-		_elasticsearchConnectionConfigurationActivationHandler.deactivate();
+		_elasticsearchConnectionConfigurationActivationHandler.deactivate(
+			ComponentConstants.DEACTIVATION_REASON_CONFIGURATION_MODIFIED);
+
+		Assert.assertNotNull(
+			_elasticsearchConnectionManager.getElasticsearchConnection(
+				connectionId));
+
+		_elasticsearchConnectionConfigurationActivationHandler.deactivate(
+			ComponentConstants.DEACTIVATION_REASON_CONFIGURATION_DELETED);
 
 		Assert.assertNull(
 			_elasticsearchConnectionManager.getElasticsearchConnection(

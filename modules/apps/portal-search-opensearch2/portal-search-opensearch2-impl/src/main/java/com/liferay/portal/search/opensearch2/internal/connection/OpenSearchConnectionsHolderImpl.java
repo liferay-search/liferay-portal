@@ -51,7 +51,8 @@ public class OpenSearchConnectionsHolderImpl
 			}
 		}
 
-		_openSearchConnections.put(connectionId, openSearchConnection);
+		_closeOpenSearchConnection(
+			_openSearchConnections.put(connectionId, openSearchConnection));
 	}
 
 	@Override
@@ -70,16 +71,7 @@ public class OpenSearchConnectionsHolderImpl
 			return;
 		}
 
-		OpenSearchConnection openSearchConnection = _openSearchConnections.get(
-			connectionId);
-
-		if (openSearchConnection == null) {
-			return;
-		}
-
-		openSearchConnection.close();
-
-		_openSearchConnections.remove(connectionId);
+		_closeOpenSearchConnection(_openSearchConnections.remove(connectionId));
 	}
 
 	@Deactivate
@@ -92,6 +84,16 @@ public class OpenSearchConnectionsHolderImpl
 
 			openSearchConnection.close();
 		}
+	}
+
+	private void _closeOpenSearchConnection(
+		OpenSearchConnection openSearchConnection) {
+
+		if (openSearchConnection == null) {
+			return;
+		}
+
+		openSearchConnection.close();
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(
