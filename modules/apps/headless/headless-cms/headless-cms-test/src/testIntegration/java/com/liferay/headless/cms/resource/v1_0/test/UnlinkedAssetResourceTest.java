@@ -20,6 +20,7 @@ import com.liferay.asset.list.service.AssetListEntryUsageLocalService;
 import com.liferay.asset.publisher.constants.AssetPublisherPortletKeys;
 import com.liferay.depot.constants.DepotConstants;
 import com.liferay.depot.model.DepotEntry;
+import com.liferay.depot.model.DepotEntryGroupRel;
 import com.liferay.depot.service.DepotEntryGroupRelLocalService;
 import com.liferay.depot.service.DepotEntryLocalService;
 import com.liferay.document.library.kernel.model.DLFileEntry;
@@ -122,13 +123,14 @@ public class UnlinkedAssetResourceTest
 
 	@Override
 	@Test
-	@TestInfo("LPD-105769")
+	@TestInfo({"LPD-105769", "LPD-122799"})
 	public void testGetUnlinkedAssetsPage() throws Exception {
 		_testGetUnlinkedAssetsPageWithAssetLink();
 		_testGetUnlinkedAssetsPageWithAssetPublisher();
 		_testGetUnlinkedAssetsPageWithCollection();
 		_testGetUnlinkedAssetsPageWithCollectionProvider();
 		_testGetUnlinkedAssetsPageWithDynamicCollection();
+		_testGetUnlinkedAssetsPageWithDynamicCollectionAndDisconnectedSpace();
 		_testGetUnlinkedAssetsPageWithLayoutClassedModelUsage();
 		_testGetUnlinkedAssetsPageWithManyToManyRelationship();
 		_testGetUnlinkedAssetsPageWithNavigationMenu();
@@ -232,8 +234,8 @@ public class UnlinkedAssetResourceTest
 	}
 
 	private AssetListEntry _addDynamicAssetListEntry(
-			DepotEntry depotEntry, ObjectDefinition objectDefinition,
-			ObjectEntry objectEntry)
+			DepotEntry depotEntry, long[] groupIds,
+			ObjectDefinition objectDefinition, ObjectEntry objectEntry)
 		throws Exception {
 
 		ServiceContext serviceContext =
@@ -278,8 +280,7 @@ public class UnlinkedAssetResourceTest
 					)
 				).toString()
 			).put(
-				"groupIds",
-				testGroup.getGroupId() + "," + depotEntry.getGroupId()
+				"groupIds", StringUtil.merge(groupIds)
 			).buildString(),
 			serviceContext);
 	}
@@ -626,7 +627,9 @@ public class UnlinkedAssetResourceTest
 
 		Layout layout = _addCollectionDisplayLayout(
 			_addDynamicAssetListEntry(
-				depotEntry, objectDefinition, objectEntry));
+				depotEntry,
+				new long[] {depotEntry.getGroupId(), testGroup.getGroupId()},
+				objectDefinition, objectEntry));
 
 		_assertUnlinkedAssetsCount(depotEntry, 2);
 
@@ -637,6 +640,47 @@ public class UnlinkedAssetResourceTest
 		_objectDefinitionLocalService.deleteObjectDefinition(objectDefinition);
 
 		_depotEntryLocalService.deleteDepotEntry(depotEntry);
+	}
+
+	private void _testGetUnlinkedAssetsPageWithDynamicCollectionAndDisconnectedSpace()
+		throws Exception {
+
+		DepotEntry connectedDepotEntry = _addSpaceDepotEntry();
+
+		_depotEntryGroupRelLocalService.addDepotEntryGroupRel(
+			connectedDepotEntry.getDepotEntryId(), testGroup.getGroupId());
+
+		DepotEntry disconnectedDepotEntry = _addSpaceDepotEntry();
+
+		DepotEntryGroupRel depotEntryGroupRel =
+			_depotEntryGroupRelLocalService.addDepotEntryGroupRel(
+				disconnectedDepotEntry.getDepotEntryId(),
+				testGroup.getGroupId());
+
+		ObjectDefinition objectDefinition = _addCMSObjectDefinition();
+
+		ObjectEntry objectEntry = _addObjectEntry(
+			disconnectedDepotEntry, objectDefinition);
+
+		Layout layout = _addCollectionDisplayLayout(
+			_addDynamicAssetListEntry(
+				disconnectedDepotEntry,
+				new long[] {disconnectedDepotEntry.getGroupId()},
+				objectDefinition, objectEntry));
+
+		ContentLayoutTestUtil.publishLayout(layout.fetchDraftLayout(), layout);
+
+		_assertUnlinkedAssetsCount(disconnectedDepotEntry, 0);
+
+		_depotEntryGroupRelLocalService.deleteDepotEntryGroupRel(
+			depotEntryGroupRel);
+
+		_assertUnlinkedAssetsCount(disconnectedDepotEntry, 1);
+
+		_objectDefinitionLocalService.deleteObjectDefinition(objectDefinition);
+
+		_depotEntryLocalService.deleteDepotEntry(connectedDepotEntry);
+		_depotEntryLocalService.deleteDepotEntry(disconnectedDepotEntry);
 	}
 
 	private void _testGetUnlinkedAssetsPageWithLayoutClassedModelUsage()
@@ -843,7 +887,9 @@ public class UnlinkedAssetResourceTest
 
 		_addCollectionDisplay(
 			_addDynamicAssetListEntry(
-				depotEntry, objectDefinition, objectEntry2),
+				depotEntry,
+				new long[] {depotEntry.getGroupId(), testGroup.getGroupId()},
+				objectDefinition, objectEntry2),
 			draftLayout, segmentsExperience.getSegmentsExperienceId());
 		_addCollectionDisplay(
 			_addManualAssetListEntry(objectDefinition, objectEntry1),

@@ -339,7 +339,9 @@ public class CollectionUsageResolver {
 					assetListEntry, new long[] {segmentsEntryId},
 					StringPool.BLANK);
 
-			if (ArrayUtil.isEmpty(assetEntryQuery.getClassNameIds())) {
+			if (ArrayUtil.isEmpty(assetEntryQuery.getClassNameIds()) ||
+				ArrayUtil.isEmpty(assetEntryQuery.getGroupIds())) {
+
 				continue;
 			}
 

@@ -55,7 +55,6 @@ import com.liferay.site.navigation.service.SiteNavigationMenuItemLocalService;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -510,10 +509,6 @@ public class UnlinkedAssetSearcher {
 
 		Set<Long> booleanQueriesGroupIds = new HashSet<>(
 			collectionUsages.getBooleanQueriesGroupIds());
-
-		if (collectionUsages.isBooleanQueriesAnyGroup()) {
-			Collections.addAll(booleanQueriesGroupIds, groupIds);
-		}
 
 		booleanQueriesGroupIds.retainAll(Arrays.asList(groupIds));
 
