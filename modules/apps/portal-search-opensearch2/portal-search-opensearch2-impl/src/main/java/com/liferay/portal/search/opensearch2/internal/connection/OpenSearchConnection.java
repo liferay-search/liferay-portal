@@ -269,7 +269,8 @@ public class OpenSearchConnection {
 	}
 
 	private OpenSearchClient _createOpenSearchClient() {
-		_openSearchTransport = _createTransport();
+		_openSearchTransport = new DrainingOpenSearchTransport(
+			_createTransport());
 
 		return new OpenSearchClient(_openSearchTransport);
 	}
