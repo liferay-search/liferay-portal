@@ -100,7 +100,6 @@ public class
 		throws Exception {
 
 		Layout layout = LayoutTestUtil.addTypePortletLayout(_group);
-
 		String portletId = PortletIdCodec.encode(
 			LowLevelSearchOptionsPortletKeys.LOW_LEVEL_SEARCH_OPTIONS,
 			RandomTestUtil.randomString());
