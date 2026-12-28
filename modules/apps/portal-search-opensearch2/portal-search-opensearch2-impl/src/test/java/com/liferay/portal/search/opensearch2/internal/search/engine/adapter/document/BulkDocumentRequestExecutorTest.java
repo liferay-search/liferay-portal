@@ -11,6 +11,7 @@ import com.liferay.portal.kernel.search.DocumentImpl;
 import com.liferay.portal.kernel.search.Field;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
 import com.liferay.portal.search.engine.adapter.document.BulkDocumentRequest;
+import com.liferay.portal.search.engine.adapter.document.BulkDocumentResponse;
 import com.liferay.portal.search.engine.adapter.document.DeleteDocumentRequest;
 import com.liferay.portal.search.engine.adapter.document.IndexDocumentRequest;
 import com.liferay.portal.search.engine.adapter.document.UpdateDocumentRequest;
@@ -26,6 +27,7 @@ import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.io.IOException;
 
+import java.util.Collections;
 import java.util.List;
 
 import org.junit.Assert;
@@ -191,6 +193,68 @@ public class BulkDocumentRequestExecutorTest extends BaseOpenSearchTestCase {
 				"Unable to index 2/3 bulk items: " + _REJECTION_REASON,
 				runtimeException.getMessage());
 		}
+	}
+
+	@Test
+	public void testBulkDocumentResponseWithReplacedConnection()
+		throws Exception {
+
+		BulkDocumentRequest bulkDocumentRequest = new BulkDocumentRequest();
+
+		bulkDocumentRequest.addBulkableDocumentRequest(
+			new DeleteDocumentRequest(
+				TEST_INDEX_NAME, RandomTestUtil.randomString()));
+
+		OpenSearchConnectionManager mockOpenSearchConnectionManager =
+			Mockito.mock(OpenSearchConnectionManager.class);
+
+		OpenSearchClient openSearchClient1 = Mockito.mock(
+			OpenSearchClient.class);
+
+		Mockito.doThrow(
+			new IOException()
+		).when(
+			openSearchClient1
+		).bulk(
+			Mockito.any(BulkRequest.class)
+		);
+
+		BulkResponse bulkResponse = new BulkResponse.Builder(
+		).errors(
+			false
+		).items(
+			Collections.emptyList()
+		).took(
+			RandomTestUtil.randomLong()
+		).build();
+
+		OpenSearchClient openSearchClient2 = Mockito.mock(
+			OpenSearchClient.class);
+
+		Mockito.doReturn(
+			bulkResponse
+		).when(
+			openSearchClient2
+		).bulk(
+			Mockito.any(BulkRequest.class)
+		);
+
+		Mockito.when(
+			mockOpenSearchConnectionManager.getOpenSearchClient(
+				Mockito.nullable(String.class), Mockito.anyBoolean())
+		).thenReturn(
+			openSearchClient1, openSearchClient2
+		);
+
+		BulkDocumentRequestExecutor bulkDocumentRequestExecutor =
+			new BulkDocumentRequestExecutor(
+				1, mockOpenSearchConnectionManager, 0);
+
+		BulkDocumentResponse bulkDocumentResponse =
+			bulkDocumentRequestExecutor.execute(bulkDocumentRequest);
+
+		Assert.assertEquals(
+			bulkResponse.took(), bulkDocumentResponse.getTook());
 	}
 
 	private BulkResponse _createBulkResponse() {

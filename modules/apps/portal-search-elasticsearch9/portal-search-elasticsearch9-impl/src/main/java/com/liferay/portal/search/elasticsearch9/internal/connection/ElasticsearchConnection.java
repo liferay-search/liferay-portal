@@ -254,7 +254,8 @@ public class ElasticsearchConnection {
 
 		_restClientTransport = restClientTransport;
 
-		return new ElasticsearchClient(restClientTransport);
+		return new ElasticsearchClient(
+			new DrainingElasticsearchTransport(restClientTransport));
 	}
 
 	private static final Log _log = LogFactoryUtil.getLog(

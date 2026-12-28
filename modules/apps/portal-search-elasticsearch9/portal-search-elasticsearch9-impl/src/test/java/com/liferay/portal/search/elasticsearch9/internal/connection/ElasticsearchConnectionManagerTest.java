@@ -277,6 +277,30 @@ public class ElasticsearchConnectionManagerTest {
 	}
 
 	@Test
+	public void testAddConnectionWithExistingConnectionId() {
+		ElasticsearchConnection elasticsearchConnection = Mockito.mock(
+			ElasticsearchConnection.class);
+
+		Mockito.when(
+			elasticsearchConnection.getConnectionId()
+		).thenReturn(
+			_REMOTE_1_CONNECTION_ID
+		);
+
+		_elasticsearchConnectionManager.addElasticsearchConnection(
+			elasticsearchConnection);
+
+		Mockito.verify(
+			_remoteElasticsearchConnection1
+		).close();
+
+		Assert.assertSame(
+			elasticsearchConnection,
+			_elasticsearchConnectionManager.getElasticsearchConnection(
+				_REMOTE_1_CONNECTION_ID));
+	}
+
+	@Test
 	public void testApplyProxyConfigurationInElasticsearchConnection() {
 		_enableRemoteMode();
 

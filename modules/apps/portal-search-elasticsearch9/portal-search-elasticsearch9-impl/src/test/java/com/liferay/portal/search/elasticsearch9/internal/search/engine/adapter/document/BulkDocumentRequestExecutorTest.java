@@ -22,6 +22,7 @@ import com.liferay.portal.search.elasticsearch9.internal.connection.Elasticsearc
 import com.liferay.portal.search.elasticsearch9.internal.connection.ElasticsearchFixture;
 import com.liferay.portal.search.elasticsearch9.internal.util.JsonpUtil;
 import com.liferay.portal.search.engine.adapter.document.BulkDocumentRequest;
+import com.liferay.portal.search.engine.adapter.document.BulkDocumentResponse;
 import com.liferay.portal.search.engine.adapter.document.DeleteDocumentRequest;
 import com.liferay.portal.search.engine.adapter.document.IndexDocumentRequest;
 import com.liferay.portal.search.engine.adapter.document.UpdateDocumentRequest;
@@ -33,6 +34,7 @@ import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.io.IOException;
 
+import java.util.Collections;
 import java.util.List;
 
 import org.junit.After;
@@ -200,6 +202,68 @@ public class BulkDocumentRequestExecutorTest {
 				"Unable to index 2/3 bulk items: " + _REJECTION_REASON,
 				runtimeException.getMessage());
 		}
+	}
+
+	@Test
+	public void testBulkDocumentResponseWithReplacedConnection()
+		throws Exception {
+
+		BulkDocumentRequest bulkDocumentRequest = new BulkDocumentRequest();
+
+		bulkDocumentRequest.addBulkableDocumentRequest(
+			new DeleteDocumentRequest(
+				_INDEX_NAME, RandomTestUtil.randomString()));
+
+		ElasticsearchClientResolver mockElasticsearchClientResolver =
+			Mockito.mock(ElasticsearchClientResolver.class);
+
+		ElasticsearchClient elasticsearchClient1 = Mockito.mock(
+			ElasticsearchClient.class);
+
+		Mockito.doThrow(
+			new IOException()
+		).when(
+			elasticsearchClient1
+		).bulk(
+			Mockito.any(BulkRequest.class)
+		);
+
+		BulkResponse bulkResponse = new BulkResponse.Builder(
+		).errors(
+			false
+		).items(
+			Collections.emptyList()
+		).took(
+			RandomTestUtil.randomLong()
+		).build();
+
+		ElasticsearchClient elasticsearchClient2 = Mockito.mock(
+			ElasticsearchClient.class);
+
+		Mockito.doReturn(
+			bulkResponse
+		).when(
+			elasticsearchClient2
+		).bulk(
+			Mockito.any(BulkRequest.class)
+		);
+
+		Mockito.when(
+			mockElasticsearchClientResolver.getElasticsearchClient(
+				Mockito.nullable(String.class), Mockito.anyBoolean())
+		).thenReturn(
+			elasticsearchClient1, elasticsearchClient2
+		);
+
+		BulkDocumentRequestExecutor bulkDocumentRequestExecutor =
+			new BulkDocumentRequestExecutor(
+				mockElasticsearchClientResolver, 1, 0);
+
+		BulkDocumentResponse bulkDocumentResponse =
+			bulkDocumentRequestExecutor.execute(bulkDocumentRequest);
+
+		Assert.assertEquals(
+			bulkResponse.took(), bulkDocumentResponse.getTook());
 	}
 
 	private BulkResponse _createBulkResponse() {

@@ -27,6 +27,8 @@ import org.junit.Test;
 import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
+import org.osgi.service.component.ComponentConstants;
+
 /**
  * @author Olivia Yu
  */
@@ -301,7 +303,15 @@ public class OpenSearchConnectionConfigurationActivationHandlerTest {
 
 		_activate();
 
-		openSearchConnectionConfigurationActivationHandler.deactivate();
+		openSearchConnectionConfigurationActivationHandler.deactivate(
+			ComponentConstants.DEACTIVATION_REASON_CONFIGURATION_MODIFIED);
+
+		Assert.assertNotNull(
+			_openSearchConnectionsHolderImpl.getOpenSearchConnection(
+				connectionId1));
+
+		openSearchConnectionConfigurationActivationHandler.deactivate(
+			ComponentConstants.DEACTIVATION_REASON_CONFIGURATION_DELETED);
 
 		Assert.assertNull(
 			_openSearchConnectionsHolderImpl.getOpenSearchConnection(
