@@ -10,12 +10,16 @@ import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
 import com.liferay.portal.kernel.feature.flag.FeatureFlagManagerUtil;
 import com.liferay.portal.kernel.language.Language;
+import com.liferay.portal.kernel.model.Group;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutSet;
 import com.liferay.portal.kernel.model.PortletPreferences;
 import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.PortletPreferencesLocalService;
+import com.liferay.portal.kernel.util.LocaleUtil;
+import com.liferay.portal.kernel.util.Portal;
 import com.liferay.portal.kernel.util.PortletKeys;
+import com.liferay.portal.kernel.util.PropsValues;
 import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.kernel.util.Validator;
 
@@ -81,13 +85,53 @@ public abstract class BasePortletLayoutSetSEORobotsContributor
 				continue;
 			}
 
-			Set<String> friendlyURLs = SetUtil.fromArray(
-				layout.getFriendlyURL());
+			Group group = layout.getGroup();
+
+			String servletMapping =
+				PropsValues.LAYOUT_FRIENDLY_URL_PUBLIC_SERVLET_MAPPING;
+
+			if (layout.isPrivateLayout()) {
+				servletMapping =
+					PropsValues.
+						LAYOUT_FRIENDLY_URL_PRIVATE_GROUP_SERVLET_MAPPING;
+
+				if (group.isUser()) {
+					servletMapping =
+						PropsValues.
+							LAYOUT_FRIENDLY_URL_PRIVATE_USER_SERVLET_MAPPING;
+				}
+			}
+
+			Set<String> prefixes = SetUtil.fromArray(
+				StringPool.BLANK, servletMapping + group.getFriendlyURL());
+
+			if (!layout.isPrivateLayout() &&
+				!PropsValues.
+					LAYOUT_FRIENDLY_URL_PUBLIC_SERVLET_MAPPING_ENABLED) {
+
+				prefixes.add(group.getFriendlyURL());
+			}
+
+			Set<String> friendlyURLs = new HashSet<>();
+
+			for (String prefix : prefixes) {
+				friendlyURLs.add(prefix + layout.getFriendlyURL());
+			}
 
 			for (Locale locale :
 					language.getAvailableLocales(layout.getGroupId())) {
 
-				friendlyURLs.add(layout.getFriendlyURL(locale));
+				String friendlyURL = layout.getFriendlyURL(locale);
+				String i18nPathLanguageId = portal.getI18nPathLanguageId(
+					locale, LocaleUtil.toLanguageId(locale));
+
+				for (String prefix : prefixes) {
+					friendlyURLs.add(
+						StringBundler.concat(
+							StringPool.SLASH, i18nPathLanguageId, prefix,
+							friendlyURL));
+					friendlyURLs.add(prefix + friendlyURL);
+				}
 			}
 
 			for (String friendlyURL : friendlyURLs) {
@@ -113,6 +157,9 @@ public abstract class BasePortletLayoutSetSEORobotsContributor
 
 	@Reference
 	protected LayoutLocalService layoutLocalService;
+
+	@Reference
+	protected Portal portal;
 
 	@Reference
 	protected PortletPreferencesLocalService portletPreferencesLocalService;
