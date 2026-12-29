@@ -5,6 +5,7 @@
 
 package com.liferay.portal.search.web.internal.seo;
 
+import com.liferay.portal.kernel.language.Language;
 import com.liferay.portal.kernel.model.Layout;
 import com.liferay.portal.kernel.model.LayoutSet;
 import com.liferay.portal.kernel.model.PortletPreferences;
@@ -12,8 +13,10 @@ import com.liferay.portal.kernel.service.LayoutLocalService;
 import com.liferay.portal.kernel.service.PortletPreferencesLocalService;
 import com.liferay.portal.kernel.test.ReflectionTestUtil;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
+import com.liferay.portal.kernel.util.LocaleUtil;
 import com.liferay.portal.kernel.util.PortletKeys;
 import com.liferay.portal.kernel.util.PropsUtil;
+import com.liferay.portal.kernel.util.SetUtil;
 import com.liferay.portal.test.rule.LiferayUnitTestRule;
 
 import java.util.Collections;
@@ -46,6 +49,11 @@ public class BasePortletLayoutSetSEORobotsContributorTest {
 			BasePortletLayoutSetSEORobotsContributor.class,
 			Mockito.CALLS_REAL_METHODS);
 
+		_language = Mockito.mock(Language.class);
+
+		ReflectionTestUtil.setFieldValue(
+			_basePortletLayoutSetSEORobotsContributor, "language", _language);
+
 		_layoutLocalService = Mockito.mock(LayoutLocalService.class);
 
 		ReflectionTestUtil.setFieldValue(
@@ -60,7 +68,7 @@ public class BasePortletLayoutSetSEORobotsContributorTest {
 			"portletPreferencesLocalService", _portletPreferencesLocalService);
 
 		Mockito.doReturn(
-			"PORTLET_ID"
+			_PORTLET_ID
 		).when(
 			_basePortletLayoutSetSEORobotsContributor
 		).getPortletId();
@@ -75,11 +83,12 @@ public class BasePortletLayoutSetSEORobotsContributorTest {
 	public void testContributeDisallowURLEntriesDraftLayout() {
 		LayoutSet layoutSet = _createLayoutSet();
 
-		_mockPortletPreferences(layoutSet, 1);
+		_mockPortletPreferences(layoutSet, _PLID);
 
-		_mockLayout(true, "/search-page", 1, true, false);
+		_mockLayout(
+			true, "/" + RandomTestUtil.randomString(), _PLID, true, false);
 
-		_mockSEOPortletPreferences("categoryId", false);
+		_mockSEOPortletPreferences(RandomTestUtil.randomString(), false);
 
 		Set<String> disallowURLEntries =
 			_basePortletLayoutSetSEORobotsContributor.
@@ -95,11 +104,12 @@ public class BasePortletLayoutSetSEORobotsContributorTest {
 
 		LayoutSet layoutSet = _createLayoutSet();
 
-		_mockPortletPreferences(layoutSet, 1);
+		_mockPortletPreferences(layoutSet, _PLID);
 
-		_mockLayout(false, "/search-page", 1, true, false);
+		_mockLayout(
+			false, "/" + RandomTestUtil.randomString(), _PLID, true, false);
 
-		_mockSEOPortletPreferences("categoryId", false);
+		_mockSEOPortletPreferences(RandomTestUtil.randomString(), false);
 
 		Set<String> disallowURLEntries =
 			_basePortletLayoutSetSEORobotsContributor.
@@ -113,9 +123,9 @@ public class BasePortletLayoutSetSEORobotsContributorTest {
 	public void testContributeDisallowURLEntriesIndexingDisabled() {
 		LayoutSet layoutSet = _createLayoutSet();
 
-		_mockPortletPreferences(layoutSet, 1);
+		_mockPortletPreferences(layoutSet, _PLID);
 
-		_mockLayout(false, "/search-page", 1, true, false);
+		_mockLayout(false, "/search-page", _PLID, true, false);
 
 		_mockSEOPortletPreferences("categoryId", false);
 
@@ -135,9 +145,9 @@ public class BasePortletLayoutSetSEORobotsContributorTest {
 	public void testContributeDisallowURLEntriesIndexingEnabled() {
 		LayoutSet layoutSet = _createLayoutSet();
 
-		_mockPortletPreferences(layoutSet, 1);
+		_mockPortletPreferences(layoutSet, _PLID);
 
-		_mockSEOPortletPreferences("categoryId", true);
+		_mockSEOPortletPreferences(RandomTestUtil.randomString(), true);
 
 		Set<String> disallowURLEntries =
 			_basePortletLayoutSetSEORobotsContributor.
@@ -148,12 +158,32 @@ public class BasePortletLayoutSetSEORobotsContributorTest {
 	}
 
 	@Test
+	public void testContributeDisallowURLEntriesLocalizedFriendlyURL() {
+		LayoutSet layoutSet = _createLayoutSet();
+
+		_mockPortletPreferences(layoutSet, _PLID);
+
+		Layout layout = _mockLayout(false, "/search", _PLID, true, false);
+
+		_mockLocalizedFriendlyURLs(layout);
+
+		_mockSEOPortletPreferences("type", false);
+
+		Assert.assertEquals(
+			SetUtil.fromArray(
+				"/buscar*&type=", "/buscar*?type=", "/search*&type=",
+				"/search*?type="),
+			_basePortletLayoutSetSEORobotsContributor.
+				contributeDisallowURLEntries(layoutSet));
+	}
+
+	@Test
 	public void testContributeDisallowURLEntriesNullLayout() {
 		LayoutSet layoutSet = _createLayoutSet();
 
-		_mockPortletPreferences(layoutSet, 1);
+		_mockPortletPreferences(layoutSet, _PLID);
 
-		_mockSEOPortletPreferences("categoryId", false);
+		_mockSEOPortletPreferences(RandomTestUtil.randomString(), false);
 
 		Set<String> disallowURLEntries =
 			_basePortletLayoutSetSEORobotsContributor.
@@ -167,7 +197,7 @@ public class BasePortletLayoutSetSEORobotsContributorTest {
 	public void testContributeDisallowURLEntriesNullParameterName() {
 		LayoutSet layoutSet = _createLayoutSet();
 
-		_mockPortletPreferences(layoutSet, 1);
+		_mockPortletPreferences(layoutSet, _PLID);
 
 		_mockSEOPortletPreferences(null, false);
 
@@ -183,11 +213,12 @@ public class BasePortletLayoutSetSEORobotsContributorTest {
 	public void testContributeDisallowURLEntriesSystemLayout() {
 		LayoutSet layoutSet = _createLayoutSet();
 
-		_mockPortletPreferences(layoutSet, 1);
+		_mockPortletPreferences(layoutSet, _PLID);
 
-		_mockLayout(false, "/search-page", 1, true, true);
+		_mockLayout(
+			false, "/" + RandomTestUtil.randomString(), _PLID, true, true);
 
-		_mockSEOPortletPreferences("categoryId", false);
+		_mockSEOPortletPreferences(RandomTestUtil.randomString(), false);
 
 		Set<String> disallowURLEntries =
 			_basePortletLayoutSetSEORobotsContributor.
@@ -201,11 +232,12 @@ public class BasePortletLayoutSetSEORobotsContributorTest {
 	public void testContributeDisallowURLEntriesUnpublishedLayout() {
 		LayoutSet layoutSet = _createLayoutSet();
 
-		_mockPortletPreferences(layoutSet, 1);
+		_mockPortletPreferences(layoutSet, _PLID);
 
-		_mockLayout(false, "/search-page", 1, false, false);
+		_mockLayout(
+			false, "/" + RandomTestUtil.randomString(), _PLID, false, false);
 
-		_mockSEOPortletPreferences("categoryId", false);
+		_mockSEOPortletPreferences(RandomTestUtil.randomString(), false);
 
 		Set<String> disallowURLEntries =
 			_basePortletLayoutSetSEORobotsContributor.
@@ -239,7 +271,7 @@ public class BasePortletLayoutSetSEORobotsContributorTest {
 		return layoutSet;
 	}
 
-	private void _mockLayout(
+	private Layout _mockLayout(
 		boolean draftLayout, String friendlyURL, long plid, boolean published,
 		boolean system) {
 
@@ -264,6 +296,12 @@ public class BasePortletLayoutSetSEORobotsContributorTest {
 		);
 
 		Mockito.when(
+			layout.getGroupId()
+		).thenReturn(
+			_GROUP_ID
+		);
+
+		Mockito.when(
 			layout.getPlid()
 		).thenReturn(
 			plid
@@ -285,6 +323,28 @@ public class BasePortletLayoutSetSEORobotsContributorTest {
 			layout.isSystem()
 		).thenReturn(
 			system
+		);
+
+		return layout;
+	}
+
+	private void _mockLocalizedFriendlyURLs(Layout layout) {
+		Mockito.when(
+			_language.getAvailableLocales(_GROUP_ID)
+		).thenReturn(
+			SetUtil.fromArray(LocaleUtil.SPAIN, LocaleUtil.US)
+		);
+
+		Mockito.when(
+			layout.getFriendlyURL(LocaleUtil.SPAIN)
+		).thenReturn(
+			"/buscar"
+		);
+
+		Mockito.when(
+			layout.getFriendlyURL(LocaleUtil.US)
+		).thenReturn(
+			"/search"
 		);
 	}
 
@@ -319,14 +379,14 @@ public class BasePortletLayoutSetSEORobotsContributorTest {
 		Mockito.when(
 			portletPreferences.getPortletId()
 		).thenReturn(
-			"PORTLET_ID"
+			_PORTLET_ID
 		);
 
 		Mockito.when(
 			_portletPreferencesLocalService.getPortletPreferences(
 				layoutSet.getCompanyId(), layoutSet.getGroupId(),
 				PortletKeys.PREFS_OWNER_ID_DEFAULT,
-				PortletKeys.PREFS_OWNER_TYPE_LAYOUT, "PORTLET_ID",
+				PortletKeys.PREFS_OWNER_TYPE_LAYOUT, _PORTLET_ID,
 				layoutSet.isPrivateLayout())
 		).thenReturn(
 			Collections.singletonList(portletPreferences)
@@ -335,7 +395,7 @@ public class BasePortletLayoutSetSEORobotsContributorTest {
 		Mockito.when(
 			_portletPreferencesLocalService.getPreferences(
 				_COMPANY_ID, PortletKeys.PREFS_OWNER_ID_DEFAULT,
-				PortletKeys.PREFS_OWNER_TYPE_LAYOUT, plid, "PORTLET_ID")
+				PortletKeys.PREFS_OWNER_TYPE_LAYOUT, plid, _PORTLET_ID)
 		).thenReturn(
 			Mockito.mock(jakarta.portlet.PortletPreferences.class)
 		);
@@ -372,8 +432,13 @@ public class BasePortletLayoutSetSEORobotsContributorTest {
 
 	private static final long _GROUP_ID = RandomTestUtil.randomLong();
 
+	private static final long _PLID = RandomTestUtil.randomLong();
+
+	private static final String _PORTLET_ID = RandomTestUtil.randomString();
+
 	private BasePortletLayoutSetSEORobotsContributor
 		_basePortletLayoutSetSEORobotsContributor;
+	private Language _language;
 	private LayoutLocalService _layoutLocalService;
 	private PortletPreferencesLocalService _portletPreferencesLocalService;
 
