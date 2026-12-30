@@ -1098,7 +1098,7 @@ public class AssetListAssetEntryProviderTest {
 	}
 
 	@Test
-	@TestInfo("LPD-112512")
+	@TestInfo({"LPD-112512", "LPD-122799"})
 	public void testGetDynamicAssetEntriesFromDepotEntry() throws Exception {
 		_depotEntry = _addDepotEntry();
 
@@ -1127,6 +1127,44 @@ public class AssetListAssetEntryProviderTest {
 				true, _depotEntry.getGroupId()),
 			2, _getAssetEntry(depotJournalArticle),
 			_getAssetEntry(depotFileEntry));
+
+		DepotEntryGroupRel depotEntryGroupRel =
+			_depotEntryGroupRelLocalService.addDepotEntryGroupRel(
+				_depotEntry.getDepotEntryId(), _group.getGroupId());
+
+		AssetListEntry assetListEntry =
+			_assetListEntryLocalService.addAssetListEntry(
+				RandomTestUtil.randomString(), TestPropsValues.getUserId(),
+				_group.getGroupId(), RandomTestUtil.randomString(),
+				AssetListEntryTypeConstants.TYPE_DYNAMIC,
+				UnicodePropertiesBuilder.create(
+					true
+				).put(
+					"anyAssetType", true
+				).put(
+					"groupIds", String.valueOf(_depotEntry.getGroupId())
+				).buildString(),
+				_serviceContext);
+
+		_assertAssetListEntryResults(
+			_assetListAssetEntryProvider.getAssetEntriesInfoPage(
+				assetListEntry, new long[] {SegmentsEntryConstants.ID_DEFAULT},
+				null, null, StringPool.BLANK,
+				String.valueOf(TestPropsValues.getUserId()), QueryUtil.ALL_POS,
+				QueryUtil.ALL_POS),
+			2, _getAssetEntry(depotJournalArticle),
+			_getAssetEntry(depotFileEntry));
+
+		_depotEntryGroupRelLocalService.deleteDepotEntryGroupRel(
+			depotEntryGroupRel);
+
+		_assertAssetListEntryResults(
+			_assetListAssetEntryProvider.getAssetEntriesInfoPage(
+				assetListEntry, new long[] {SegmentsEntryConstants.ID_DEFAULT},
+				null, null, StringPool.BLANK,
+				String.valueOf(TestPropsValues.getUserId()), QueryUtil.ALL_POS,
+				QueryUtil.ALL_POS),
+			0);
 	}
 
 	@Test

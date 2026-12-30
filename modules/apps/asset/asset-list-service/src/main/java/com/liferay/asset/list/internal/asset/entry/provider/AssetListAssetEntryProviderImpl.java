@@ -385,8 +385,9 @@ public class AssetListAssetEntryProviderImpl
 		try {
 			assetEntryQueries = ListUtil.filter(
 				assetEntryQueries,
-				assetEntryQuery -> ArrayUtil.isNotEmpty(
-					assetEntryQuery.getClassNameIds()));
+				assetEntryQuery ->
+					ArrayUtil.isNotEmpty(assetEntryQuery.getClassNameIds()) &&
+					ArrayUtil.isNotEmpty(assetEntryQuery.getGroupIds()));
 
 			if (ListUtil.isEmpty(assetEntryQueries)) {
 				return InfoPage.of(Collections.emptyList());
