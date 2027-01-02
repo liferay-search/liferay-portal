@@ -11,8 +11,11 @@ import com.liferay.info.item.InfoItemServiceRegistry;
 import com.liferay.journal.model.JournalArticle;
 import com.liferay.petra.string.StringBundler;
 import com.liferay.petra.string.StringPool;
+import com.liferay.portal.instance.lifecycle.PortalInstanceLifecycleListener;
 import com.liferay.portal.kernel.json.JSONUtil;
+import com.liferay.portal.kernel.model.Company;
 import com.liferay.portal.kernel.model.ModelListener;
+import com.liferay.portal.kernel.service.CompanyLocalService;
 import com.liferay.portal.kernel.test.rule.AggregateTestRule;
 import com.liferay.portal.kernel.test.rule.DeleteAfterTestRun;
 import com.liferay.portal.kernel.test.util.RandomTestUtil;
@@ -117,6 +120,25 @@ public class InfoCollectionProviderSXPBlueprintModelListenerTest {
 		}
 	}
 
+	@Test
+	public void testPortalInstanceRegistered() throws Exception {
+		_assertInfoCollectionProvider(_sxpBlueprint);
+
+		Company company = _companyLocalService.getCompany(
+			_sxpBlueprint.getCompanyId());
+
+		_portalInstanceLifecycleListener.portalInstanceUnregistered(company);
+
+		try {
+			Assert.assertNull(_fetchInfoCollectionProvider(_sxpBlueprint));
+		}
+		finally {
+			_portalInstanceLifecycleListener.portalInstanceRegistered(company);
+		}
+
+		_assertInfoCollectionProvider(_sxpBlueprint);
+	}
+
 	private void _assertInfoCollectionProvider(SXPBlueprint sxpBlueprint) {
 		InfoCollectionProvider<?> infoCollectionProvider =
 			_fetchInfoCollectionProvider(sxpBlueprint);
@@ -140,6 +162,9 @@ public class InfoCollectionProviderSXPBlueprintModelListenerTest {
 				sxpBlueprint.getExternalReferenceCode()));
 	}
 
+	@Inject
+	private CompanyLocalService _companyLocalService;
+
 	private SXPBlueprint _copiedSXPBlueprint;
 
 	@Inject
@@ -149,6 +174,11 @@ public class InfoCollectionProviderSXPBlueprintModelListenerTest {
 		filter = "component.name=com.liferay.search.experiences.internal.model.listener.InfoCollectionProviderSXPBlueprintModelListener"
 	)
 	private ModelListener<SXPBlueprint> _modelListener;
+
+	@Inject(
+		filter = "component.name=com.liferay.search.experiences.internal.instance.lifecycle.InfoCollectionProviderPortalInstanceLifecycleListener"
+	)
+	private PortalInstanceLifecycleListener _portalInstanceLifecycleListener;
 
 	@DeleteAfterTestRun
 	private SXPBlueprint _sxpBlueprint;
